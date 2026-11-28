@@ -33,6 +33,7 @@ dependencies = [
     "sqlalchemy>=2.0.36",
     "structlog>=24.4",
     "uvicorn>=0.32",
+    "websockets>=17.4",
 ]
 
 [project.scripts]

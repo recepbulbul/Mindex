@@ -29,7 +29,7 @@ Tabloları oluşturan SQL komutları (DDL): [`db/schema.sql`](db/schema.sql). T�
 
 ## prices
 
-> İP4 itibarıyla bu tablo migration'a alınmadı; fiyatlar Parquet anlık görüntülerinden okunuyor ([08](08-data-pipeline-baseline.md)).
+> İP7'de migration'a alındı (`0007`). Yalnızca canlı modun Binance akışından gelen **kapanmış** günlük mumlarını tutar; anlık görüntülerin kapsadığı günler (30 Eylül 2026 ve öncesi, mühürlü test penceresi dahil) uygulama tarafından reddedilir. Replay deneyleri Parquet anlık görüntülerinden okumaya devam eder ([08](08-data-pipeline-baseline.md)). `fear_greed` ve `funding_rate` canlı akışta olmadığı için şimdilik boştur.
 
 | Alan | Tip | Boş? | Kısıt | Açıklama |
 |---|---|:-:|---|---|

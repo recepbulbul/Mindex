@@ -20,7 +20,7 @@ from sqlalchemy import CursorResult, select, update
 from mindex.agents.llm import PROMPT_VERSION
 from mindex.api.deps import CurrentUser, JobQueueDep, Researcher, SessionDep, SettingsDep
 from mindex.api.errors import validation_fields
-from mindex.api.schemas import ExperimentCreate, ExperimentOut
+from mindex.api.schemas import ExperimentCreate, ExperimentOut, LiveStatusOut
 from mindex.config import Settings
 from mindex.data.splits import SPLITS, Split
 from mindex.db.models import (
@@ -28,9 +28,12 @@ from mindex.db.models import (
     AgentRow,
     Experiment,
     ExperimentAgent,
+    ExperimentMode,
     ExperimentStatus,
     User,
 )
+from mindex.services.live import live_status
+from mindex.services.runner import ACTIVE as ACTIVE_RUN
 from mindex.services.runner import ERROR as RUN_ERROR
 from mindex.services.runner import STARTABLE, agent_rows, runnable_errors
 
@@ -44,6 +47,8 @@ NOT_EDITABLE = "Yalnızca taslak deneyler düzenlenebilir."
 BAD_YAML = "YAML okunamadı."
 NOT_STARTABLE = '"{status}" durumundaki deney başlatılamaz.'
 NOT_RUNNABLE = "Deney bu koşucuda başlatılamaz."
+NOT_LIVE = "Yalnızca canlı deneyler durdurulabilir; replay kendi sonuna kadar koşar."
+NOT_STOPPABLE = '"{status}" durumundaki deney durdurulamaz.'
 NOT_OWNER = "Bu deney başka bir araştırmacıya ait; yalnızca sahibi değiştirebilir."
 IN_STUDY = (
     "Bu deney bir çalışmaya ait: koşulları aynı dönem, ajan ve varlıkla karşılaştırılır; "
@@ -115,7 +120,9 @@ def _agents_by_slug(session: SessionDep) -> dict[str, AgentRow]:
 
 
 def experiment_out(exp: Experiment) -> ExperimentOut:
+    live = live_status(exp)
     return ExperimentOut(
+        live=None if live is None else LiveStatusOut.model_validate(live),
         id=str(exp.id),
         name=exp.name,
         mode=exp.mode,
@@ -360,6 +367,32 @@ def start_experiment(
     session.commit()
     session.refresh(exp)
     jobs.submit(exp.id)
+    return experiment_out(exp)
+
+
+@router.post(
+    "/{experiment_id}/stop",
+    responses={status.HTTP_409_CONFLICT: {"description": "Deney bu durumda durdurulamaz"}},
+)
+def stop_experiment(experiment_id: str, session: SessionDep, user: Researcher) -> ExperimentOut:
+    """End a queued or running live experiment: `completed`, with the report over the days
+    settled so far. Its runner notices within a second and closes the stream. Final: a
+    stopped experiment is not started again. Only the experiment's owner may stop it."""
+    exp = get_experiment_row(session, experiment_id)
+    require_owner(exp, user)
+    if exp.mode is not ExperimentMode.LIVE:
+        raise HTTPException(status.HTTP_409_CONFLICT, NOT_LIVE)
+    # In SQL, so a run that failed meanwhile is not turned into a completed one.
+    stopped: CursorResult[Any] = session.execute(  # pyright: ignore[reportAssignmentType]
+        update(Experiment)
+        .where(Experiment.id == exp.id, Experiment.status.in_(ACTIVE_RUN))
+        .values(status=ExperimentStatus.COMPLETED)
+    )
+    if not stopped.rowcount:
+        session.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, NOT_STOPPABLE.format(status=exp.status))
+    session.commit()
+    session.refresh(exp)
     return experiment_out(exp)
 
 

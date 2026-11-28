@@ -63,6 +63,16 @@ export interface Agent {
   available: boolean
 }
 
+// A queued or running live experiment's feed (F4). `stream` is the Binance connection:
+// `reconnecting` while it backs off (1, 2, 4 ... 60 s), `degraded` after five minutes without
+// one (it keeps retrying; missed closed bars are fetched before trading continues).
+// `llmDown`: the LLM server is unreachable, so the last closed day waits (retried every minute).
+export type LiveStream = 'connecting' | 'connected' | 'reconnecting' | 'degraded'
+export interface LiveStatus {
+  stream: LiveStream
+  llmDown: boolean
+}
+
 export interface Experiment {
   id: string
   name: string
@@ -81,7 +91,43 @@ export interface Experiment {
   createdAt: string
   error?: string | null // why the last run failed (status "failed"); a new start clears it
   studyId?: string | null // the study it belongs to, if any
+  live?: LiveStatus | null // set while a live experiment is queued or running, else null
 }
+
+// Live paper trading (F4): `mode: 'live'`, `endDate: null`, a start day after the snapshots
+// (the sealed test window ends 2026-09-30). Start is the same POST /experiments/:id/start; the
+// runner then follows Binance's public daily klines. An agent decides on day t with bars up to
+// the close of t, is filled at the open of t+1 with the experiment's costs, and the day appears
+// in the timeline once t+1 has closed: a bar that is still open never reaches an agent. Closed
+// days from the start day on that the server has not seen yet are fetched and decided in order.
+// POST /experiments/:id/stop (researcher, owner): a queued or running live experiment becomes
+//   `completed` (final; its report covers the settled days). 409 for replays and other states.
+// WebSocket /ws/experiments/:id: the push channel of the live screen. The first frame the
+//   client sends is `LiveHello`; the server then sends `LiveMessage`s. Without `after`: the
+//   newest status and tick; with it: everything missed since that `seq` (reconnect). Close
+//   codes: 4401 no valid session, 4404 no such experiment. Polling the REST endpoints stays
+//   correct without it; the socket only makes the screen current between two polls.
+export interface LiveHello {
+  token: string
+  after?: number // the last `seq` received, when reconnecting
+}
+
+export interface LiveTick {
+  type: 'tick'
+  seq: number
+  at: string // ISO timestamp (UTC)
+  // The bars that are still open, at most four updates a second. BTC is always followed (the
+  // report's benchmark), also when it is not one of the experiment's assets.
+  candles: Partial<Record<Asset, Candle>>
+  // Every portfolio valued at the newest prices; empty before the first settled day.
+  leaderboard: { agentId: string; equity: number }[]
+}
+
+export type LiveMessage =
+  | LiveTick
+  | ({ type: 'status'; seq: number } & LiveStatus)
+  // A day was settled: the timeline has a new day (`day`, null before the first one).
+  | { type: 'day'; seq: number; day: string | null }
 
 // Experiment management (F2). Reads need a session and are open to every user; creating needs
 // the researcher role, and PATCH / DELETE / start only the experiment's owner (403 otherwise).
@@ -154,8 +200,8 @@ export interface AgentRun {
 // POST /experiments/:id/start (researcher): draft or failed → `queued` for the in-process
 //   runner (a failed run resumes from its checkpoint, e.g. after the LLM server came back),
 //   which commits each day's decisions, trades and snapshots with a checkpoint and resumes from it
-//   after a restart. 409 in other states; 422 + fields when the runner cannot run it yet: `mode`
-//   (live, P7), `agentIds` (external MCP agents, buy-hold-btc without BTC), `promptVersion`.
+//   after a restart. 409 in other states; 422 + fields when the runner cannot run it yet:
+//   `agentIds` (external MCP agents, buy-hold-btc without BTC), `promptVersion`.
 // Results of a started experiment (drafts: timeline 409, the others 404):
 // GET /experiments/:id/timeline: days up to the last checkpoint; `candles` has a key per
 //   experiment asset (not all five). `regimes` are the labels the run decided with: the HMM's

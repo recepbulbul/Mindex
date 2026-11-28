@@ -1,4 +1,4 @@
-import { delay, http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse, ws } from 'msw'
 import {
   CONDITIONS,
   MAX_SEEDS,
@@ -16,6 +16,7 @@ import {
   type ExperimentUpdate,
   type FailureCounts,
   type Health,
+  type LiveMessage,
   type LoginRequest,
   type LoginResponse,
   type RegisterRequest,
@@ -76,8 +77,13 @@ function roleOf(request: Request): UserRole | null {
 
 // The mock's "worker": start answers `queued` like the backend, and the run has finished by
 // the next read (the real runner takes seconds; the UI polls until it is done).
+// A live experiment never finishes by itself: it runs until it is stopped.
 function settleRuns() {
-  for (const e of experiments) if (e.status === 'queued') e.status = 'completed'
+  for (const e of experiments) {
+    if (e.status !== 'queued') continue
+    e.status = e.mode === 'live' ? 'running' : 'completed'
+    if (e.mode === 'live') e.live = { stream: 'connected', llmDown: false }
+  }
 }
 
 function findExperiment(id: string | readonly string[] | undefined) {
@@ -272,7 +278,6 @@ function addDraft(config: ExperimentCreate, request: Request): Experiment {
 
 function runnableErrors(exp: Experiment): Record<string, string> | null {
   const fields: Record<string, string> = {}
-  if (exp.mode === 'live') fields.mode = 'Canlı mod koşucuda henüz desteklenmiyor (İP7).'
   const problems = exp.agentIds.flatMap((id) => {
     const agent = AGENTS.find((a) => a.id === id)
     if (agent?.kind === 'external')
@@ -284,6 +289,74 @@ function runnableErrors(exp: Experiment): Record<string, string> | null {
   if (problems.length) fields.agentIds = `${problems.join('; ')}.`
   return Object.keys(fields).length ? fields : null
 }
+
+// The live screen's push channel (backend: api/routers/live.py). The first frame must carry a
+// mock token; then the current status and a tick follow at once, and a new tick every second
+// while the experiment runs. Prices wobble around the simulation's last close.
+const MOCK_TICK_MS = 1000
+
+function mockTick(exp: Experiment, seq: number): LiveMessage {
+  const sim = getSimulation(exp)
+  const day = new Date(Date.parse(sim.days.at(-1)!) + 86_400_000).toISOString().slice(0, 10)
+  const wobble = 1 + 0.004 * Math.sin(seq / 2)
+  const candles: Extract<LiveMessage, { type: 'tick' }>['candles'] = {}
+  for (const asset of exp.assets) {
+    const open = sim.candles[asset]!.at(-1)!.close
+    const close = open * wobble
+    candles[asset] = {
+      time: day,
+      open,
+      high: Math.max(open, close) * 1.002,
+      low: Math.min(open, close) * 0.998,
+      close,
+      volume: 1000 + seq,
+    }
+  }
+  return {
+    type: 'tick',
+    seq,
+    at: new Date().toISOString(),
+    candles,
+    leaderboard: sim.runs.map((r, i) => ({
+      agentId: r.agent.id,
+      equity: Math.round(r.equity.at(-1)!.equity * (1 + (wobble - 1) * (i + 1)) * 100) / 100,
+    })),
+  }
+}
+
+const liveFeed = ws
+  .link('ws://*/api/ws/experiments/:id')
+  .addEventListener('connection', ({ client, params }) => {
+    let timer: ReturnType<typeof setInterval> | undefined
+    client.addEventListener('close', () => clearInterval(timer))
+    client.addEventListener(
+      'message',
+      (event) => {
+        let hello: { token?: unknown; after?: unknown } = {}
+        try {
+          hello = JSON.parse(String(event.data)) as typeof hello
+        } catch {
+          // not JSON: refused below like a missing token
+        }
+        if (typeof hello.token !== 'string' || !hello.token.startsWith('mock.'))
+          return client.close(4401)
+        const exp = findExperiment(params.id)
+        if (!exp) return client.close(4404)
+        let seq = typeof hello.after === 'number' ? hello.after : 0
+        const push = () => {
+          if (exp.mode !== 'live' || exp.status !== 'running') return
+          client.send(JSON.stringify(mockTick(exp, ++seq)))
+        }
+        if (exp.live)
+          client.send(
+            JSON.stringify({ type: 'status', seq: ++seq, ...exp.live } satisfies LiveMessage),
+          )
+        push()
+        timer = setInterval(push, MOCK_TICK_MS)
+      },
+      { once: true },
+    )
+  })
 
 const SEEDS = [1, 2, 3, 4, 5]
 
@@ -709,8 +782,25 @@ export const handlers = [
     if (notRunnable) return error(422, 'Deney bu koşucuda başlatılamaz.', notRunnable)
     exp.status = 'queued'
     exp.error = null // a new start clears the previous run's error, as the backend does
+    exp.live = exp.mode === 'live' ? { stream: 'connecting', llmDown: false } : null
     return HttpResponse.json({ ...exp })
   }),
+
+  http.post(`${API}/experiments/:id/stop`, ({ params, request }) => {
+    if (roleOf(request) !== 'researcher') return error(403, FORBIDDEN)
+    const exp = findExperiment(params.id)
+    if (!exp) return error(404, 'Deney bulunamadı.')
+    if (!isOwner(request, exp)) return error(403, NOT_OWNER)
+    if (exp.mode !== 'live')
+      return error(409, 'Yalnızca canlı deneyler durdurulabilir; replay kendi sonuna kadar koşar.')
+    if (exp.status !== 'queued' && exp.status !== 'running')
+      return error(409, `"${exp.status}" durumundaki deney durdurulamaz.`)
+    exp.status = 'completed'
+    exp.live = null
+    return HttpResponse.json({ ...exp })
+  }),
+
+  liveFeed,
 
   http.get(`${API}/experiments/:id/export.yaml`, ({ params }) => {
     const exp = findExperiment(params.id)

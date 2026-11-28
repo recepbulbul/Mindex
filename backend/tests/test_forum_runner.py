@@ -471,7 +471,7 @@ def test_a_post_is_never_read_on_its_own_day(
     exp = db_session.get(Experiment, c3_run)
     assert exp is not None
     by_slug = {ea.agent.slug: ea.id for ea in exp.agents}
-    market, _ = experiment_market(exp, settings)
+    market, _ = experiment_market(db_session, exp, settings)
     store = ForumStore(
         db_session, exp.id, _ids(db_session, c3_run), market, anonymise(market.assets)
     )

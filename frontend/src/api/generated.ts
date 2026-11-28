@@ -138,6 +138,7 @@ export interface ExperimentOut {
   createdAt: string
   error?: string | null
   studyId?: string | null
+  live?: LiveStatusOut | null
 }
 
 export type ExperimentStatus = 'draft' | 'queued' | 'running' | 'paused' | 'completed' | 'failed'
@@ -178,6 +179,11 @@ export interface ForumOut {
 export interface Health {
   status: 'ok' | 'degraded'
   database: boolean
+}
+
+export interface LiveStatusOut {
+  stream: 'connecting' | 'connected' | 'reconnecting' | 'degraded'
+  llmDown: boolean
 }
 
 export interface LoginRequest {
@@ -328,6 +334,7 @@ export interface ApiResponses {
   'GET /api/experiments/{experiment_id}/memories': MemoryOut[]
   'GET /api/experiments/{experiment_id}/report': ReportOut
   'POST /api/experiments/{experiment_id}/start': ExperimentOut
+  'POST /api/experiments/{experiment_id}/stop': ExperimentOut
   'GET /api/experiments/{experiment_id}/timeline': TimelineOut
   'GET /api/health': Health
   'GET /api/studies': StudyOut[]

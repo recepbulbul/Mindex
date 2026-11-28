@@ -17,7 +17,8 @@
 | Hafıza | Qwen3-Embedding-0.6B · PostgreSQL + pgvector (HNSW) + tam metin arama | Hibrit arama; ilişkisel ve vektör veri tek veritabanında | P5 |
 | Veri | ccxt · Polars · DuckDB · Parquet | Borsadan bağımsız API; hızlı kolonsal analiz, tekrarlanabilir veri anlık görüntüleri | **P3 ✔** (DuckDB EDA'da) |
 | RL ve rejim | Gymnasium · Stable-Baselines3 (PPO) · hmmlearn | Standart ve iyi belgelenmiş kütüphaneler | P4 |
-| Backend | FastAPI · Pydantic v2 · SQLAlchemy 2 + Alembic · Redis Streams işçisi | Asenkron API, otomatik OpenAPI; uzun deneyler API'den ayrı işçide | P4 |
+| Backend | FastAPI · Pydantic v2 · SQLAlchemy 2 + Alembic · Redis Streams işçisi | Asenkron API, otomatik OpenAPI; uzun deneyler API'den ayrı işçide | P4 (işçi ve canlı yayın hâlâ süreç içi; Redis'e geçiş bekliyor) |
+| Canlı veri | Binance herkese açık WebSocket (`websockets`) · boşluklar için ccxt REST | API anahtarı ve gerçek emir yok; otomatik yeniden bağlanma, boşluk doldurma | **P7 ✔** ([Akış 3, uygulama durumu](03-flows.md#uygulama-durumu-ip7)); gecikme ölçümü P9 |
 | Protokol | MCP sunucusu (resmî Python SDK) · A2A (esneme) | Dış ajanların standart araç arayüzüyle katılımı | P7 (sunucu ve yetkilendirme hazır: [MCP sunucusu](02-architecture.md#mcp-sunucusu-f9-nf3); koşucuya katılım bekliyor) |
 | Frontend | React 19 · TypeScript · Vite · TanStack Query · Tailwind + shadcn/ui · Lightweight Charts v5 · MSW · Manrope (fontsource) | Prototip aynı kodla ürüne dönüşür (MSW ile sahte API); hafif finans grafikleri; görsel dil [tasarım sisteminde](09-design-system.md) sabit | **P2 ✔** |
 | Gözlemlenebilirlik | OpenTelemetry · Langfuse (self-host) · structlog | Her LLM çağrısının izi, prompt sürümleme, gecikme takibi | structlog **P1 ✔** · OpenTelemetry izleri ve Langfuse'a aktarım **P6 ✔** (isteğe bağlı, anahtarlar yoksa kapalı: [Gözlemlenebilirlik](02-architecture.md#gözlemlenebilirlik-nf4)) |

@@ -57,6 +57,8 @@ uv run mindex serve --reload        # API + deney koşucusu: http://127.0.0.1:80
 | `mindex.postmortem` | Kapanan pozisyon için karşı-olgusal PnL tablosu (gerçek / girmemek / yarım / zarar-kes) ve sayısal tutarlılık denetimli ders yazımı (`postmortem-v1`, P5) |
 | `mindex.api` | FastAPI uygulaması, `{detail, fields}` hata zarfı, `/api/health` (P4); `/agents`, `/experiments` CRUD + YAML, sonuç uçları (P5) |
 | `mindex.services.runner` | Süreç içi deney koşucusu: `JobQueue` + `InProcessQueue`, gün sonu checkpoint, yeniden başlatmada sürdürme (NF2) |
+| `mindex.data.stream` | Binance herkese açık kline akışı: üstel geri çekilme + jitter ile yeniden bağlanma, bayat bağlantı tespiti, REST ile boşluk doldurma (F4) |
+| `mindex.services.live` | Canlı paper-trading koşucusu: kapanan mumları `prices`'a yazar, koşucuyu ilerletir, anlık durumu `LiveHub` ile `/api/ws/experiments/:id` kanalına yayınlar (F4) |
 | `mindex.mcp` | Dış ajanlar için MCP sunucusu (F9): `get_market_data`, `get_portfolio`, `place_order`; ajan başına token; bellekte sıra tabanlı oturum (`ArenaSession`) |
 | `mindex.cli` | `mindex fetch-data | baseline | bench-llm | train-hmm | regime-report | train-ppo | create-user | serve | mcp serve | mcp token` |
 
@@ -68,6 +70,7 @@ Ayrıntılar: [docs/08-data-pipeline-baseline.md](../docs/08-data-pipeline-basel
 
 - Fiyatlar `MINDEX_SNAPSHOT_DIR` (varsayılan `data/snapshots`) Parquet anlık görüntüsünden okunur; dokunulan her bölme `ensure_readable`'dan geçer, test bölmesi okunmaz.
 - LLM ajanları `MINDEX_LLM_BASE_URL` llama-server'ına deneyin `model_version` ve `seed` değeriyle bağlanır; testlerde sahte `ChatClient`.
-- Henüz koşturulmayanlar (başlatmada 422): canlı mod, MCP misafir ajanı (MCP sunucusu ayrı bir oturumda çalışır, deneye katılım yok), eğitilmiş model yoksa PPO (`MINDEX_PPO_MODEL_DIR`), C0 dışı koşullarda LLM ajanları.
-- Kuyruk süreç içidir: API'yi **tek süreçle** çalıştırın (birden fazla worker aynı deneyi sürdürmeye çalışır); çok süreçli kuyruk İP6–7'de Redis Streams ile gelir.
+- Henüz koşturulmayanlar (başlatmada 422): MCP misafir ajanı (MCP sunucusu ayrı bir oturumda çalışır, deneye katılım yok), eğitilmiş model yoksa PPO (`MINDEX_PPO_MODEL_DIR`), C0 dışı koşullarda LLM ajanları.
+- Kuyruk süreç içidir: API'yi **tek süreçle** çalıştırın (birden fazla worker aynı deneyi sürdürmeye çalışır; canlı yayın da yalnızca koşucunun bulunduğu süreçteki tarayıcılara ulaşır); çok süreçli kuyruk ve yayın Redis Streams ile gelecek.
+- **Canlı mod (F4):** `mode: live`, bitiş tarihi yok, başlangıç 1 Ekim 2026 ya da sonrası. Koşucu Binance'in herkese açık günlük kline akışını (`MINDEX_BINANCE_WS_URL`, API anahtarı yok, gerçek emir yok) izler; kapanan mumlar `prices` tablosuna yazılır, hiçbir anlık görüntü dosyası okunmaz. `t` gününün kararı yalnızca kapanmış mumlarla verilir, `t+1` açılışında dolar ve `t+1` kapanınca yazılır. Bağlantı koparsa 1–60 sn geri çekilmeyle yeniden bağlanır, kaçan mumları REST'ten tamamlar; LLM'e ulaşılamazsa gün geri alınır ve dakikada bir yeniden denenir. `POST /api/experiments/:id/stop` deneyi bitirir. Her canlı deney kendi iş parçacığında koşar; süreç yeniden başlayınca checkpoint'ten sürer. Ayrıntı ve hata dalları: [docs/03-flows.md](../docs/03-flows.md#uygulama-durumu-ip7).
 - Rejim: `MINDEX_REGIME_MODEL_PATH` (`mindex train-hmm` çıktısı) yoksa her gün `sideways` yer tutucusudur. Etiketleme yöntemi (`labeling`) yalnızca artefakttan okunur, ayrı bir ayarı yoktur; deneyin `config`'ine `regime_source`, `regime_sha256` ve `regime_labeling` yazılır. Eski (v2) artefakt açık bir hatayla reddedilir: yeniden eğitin. Yöntemler ve tanı: [docs/04-ai-pipeline.md](../docs/04-ai-pipeline.md#rejim-modeli).
