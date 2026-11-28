@@ -26,13 +26,16 @@ from typing import Any, Protocol, cast
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from mindex import telemetry
 from mindex.agents.base import AgentKind, BaseAgent
 from mindex.domain.decision import (
     Asset,
     Decision,
     DecisionResult,
     FailureKind,
+    classify_failure,
     decide_with_retries,
+    parse_decision,
 )
 from mindex.domain.forum import HORIZON_DAYS, POST_MAX_CHARS, ForumRead, Stance, weigh
 from mindex.sim.engine import ExecutionCosts, Observation
@@ -180,6 +183,7 @@ class LlamaCppClient:
             },
             "chat_template_kwargs": {"enable_thinking": False},
         }
+        telemetry.annotate({telemetry.MODEL: self.model})
         req = urllib.request.Request(  # noqa: S310 (scheme validated in __init__)
             self.url,
             data=json.dumps(body).encode(),
@@ -191,6 +195,7 @@ class LlamaCppClient:
                 payload = cast(dict[str, Any], json.loads(resp.read()))
         except (urllib.error.URLError, TimeoutError) as exc:
             raise LLMUnavailableError(str(exc)) from exc
+        telemetry.annotate(telemetry.token_usage(payload.get("usage")))
         return cast(str, payload["choices"][0]["message"]["content"])
 
 
@@ -391,6 +396,16 @@ def deanonymise(raw: str, codes: Mapping[Asset, str]) -> str:
     return json.dumps(data)
 
 
+def attempt_outcome(answer: str) -> str:
+    """How `decide_with_retries` will judge an answer: "ok" or its `FailureKind` (for the
+    attempt's span; computed only when tracing is on)."""
+    try:
+        parse_decision(answer)
+    except ValidationError as exc:
+        return str(classify_failure(exc))
+    return telemetry.OK
+
+
 @dataclass(slots=True)
 class CallStats:
     latencies_ms: list[int] = field(default_factory=list[int])
@@ -435,8 +450,22 @@ class LLMAgent(BaseAgent):
         self.last_weights: tuple[float, ...] = ()  # ... and the weight w of each
         self.last_post: PostOut | None = None  # the post of the latest accepted answer
         self.last_failures: tuple[FailureKind, ...] = ()  # why its failed attempts failed
+        self.last_trace_id: str | None = None  # its trace (NF4); None when tracing is off
 
     def decide(self, obs: Observation) -> Decision | None:
+        # One trace per decision: recall's embedding call and every attempt are its children.
+        with telemetry.span(
+            "llm.decision", agent=self.agent_id, day=obs.step, prompt_version=self.prompt_version
+        ) as current:
+            self.last_trace_id = telemetry.trace_id(current)
+            decision = self._decide(obs)
+            current.set_attribute("mindex.attempts", self.stats.attempts[-1])
+            current.set_attribute(
+                telemetry.OUTCOME, telemetry.OK if decision is not None else "held"
+            )
+            return decision
+
+    def _decide(self, obs: Observation) -> Decision | None:
         codes = anonymise(obs.view.assets)
         lessons = None if self.recall is None else tuple(self.recall(obs))
         self.last_lessons = lessons or ()
@@ -461,13 +490,20 @@ class LLMAgent(BaseAgent):
             # Invalid model output is retried and then held (NF2). An unreachable server
             # (`LLMUnavailableError`: connection refused, timeout) is not a model answer:
             # it propagates, so the run stops instead of recording fake "held" days.
-            started = time.perf_counter()
-            raw = self.client.complete(messages, schema=schema)
-            self.stats.latencies_ms.append(round((time.perf_counter() - started) * 1000))
-            if feed is not None:
-                raw, post = split_post(raw, codes)
-                posts.append(post)
-            return deanonymise(raw, codes)
+            with telemetry.span("llm.call", attempt=attempt + 1) as call:
+                telemetry.record_prompt(call, messages)
+                started = time.perf_counter()
+                raw = self.client.complete(messages, schema=schema)
+                self.stats.latencies_ms.append(round((time.perf_counter() - started) * 1000))
+                # The raw answer, before the asset codes are mapped back to real symbols.
+                call.set_attribute(telemetry.OBSERVATION_OUTPUT, raw)
+                if feed is not None:
+                    raw, post = split_post(raw, codes)
+                    posts.append(post)
+                answer = deanonymise(raw, codes)
+                if call.is_recording():
+                    call.set_attribute(telemetry.OUTCOME, attempt_outcome(answer))
+                return answer
 
         result: DecisionResult = decide_with_retries(generate, max_retries=self.max_retries)
         # Only the accepted attempt speaks; a held position posts nothing.

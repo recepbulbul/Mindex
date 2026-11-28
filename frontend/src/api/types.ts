@@ -262,6 +262,9 @@ export interface Decision {
   // long after a retry that worked, `attempts` long when the position was held.
   failures: FailureKind[]
   latencyMs: number
+  // The decision's trace in Langfuse (NF4); null for rule/PPO agents and for runs made
+  // without tracing.
+  traceId: string | null
   memories: MemoryRef[]
   forumMessageIds: string[]
 }

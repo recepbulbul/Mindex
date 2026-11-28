@@ -95,6 +95,7 @@ export interface DecisionOut {
   heldPosition: boolean
   failures: FailureKind[]
   latencyMs: number
+  traceId: string | null
   memories: MemoryRef[]
   forumMessageIds: string[]
 }

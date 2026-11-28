@@ -41,7 +41,8 @@ uv run mindex serve --reload        # API + deney koşucusu: http://127.0.0.1:80
 | Modül | İçerik |
 |---|---|
 | `mindex.config` | `.env` / ortam değişkenlerinden tipli ayarlar (`MINDEX_` öneki) |
-| `mindex.logging_config` | structlog JSON log yapılandırması (NF4) |
+| `mindex.logging_config` | structlog JSON log yapılandırması (NF4); etkin span'in `trace_id` / `span_id` değerlerini log satırına ekler |
+| `mindex.telemetry` | LLM çağrılarının OpenTelemetry izleri ve Langfuse'a aktarımı (NF4); anahtarlar yoksa hiçbir şey yapmaz ([ayrıntı](../docs/02-architecture.md#gözlemlenebilirlik-nf4)) |
 | `mindex.domain.decision` | LLM ajan kararı JSON sözleşmesi ve doğrulaması (NF2) |
 | `mindex.domain.trust` | Beta itibar skoru `w = (a+1)/(a+b+2)` |
 | `mindex.domain.metrics` | Sharpe, maksimum düşüş, sürü korelasyonu |

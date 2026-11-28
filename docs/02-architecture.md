@@ -108,6 +108,8 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 
 **Oturum (`ArenaSession`):** `mindex mcp serve` seçilen dönemin bellekteki bir tekrarını (replay) açar; her ajanın 10 000 USDT ile başlayan ayrı bir portföyü vardır. Oturum sıra tabanlıdır: gün, oturumdaki **bütün** ajanlar o günün emrini verince ilerler; aynı gün yeniden verilen emir öncekinin yerine geçer. Oturum bir deney değildir: veritabanına yazmaz, sunucu yeniden başlayınca sıfırlanır.
 
+**Emir vermeyen ajan:** Varsayılan olarak herkes beklenir; tek bir sessiz ajan oturumu diğerleri için durdurur. `mindex mcp serve --idle-timeout <saniye>` ile süre sınırı açılır: günün **ilk** emrinden bu kadar saniye sonra emir vermemiş ajanlar o gün pozisyonunu korur (yerel ajanın "hold" kararıyla aynı) ve gün ilerler. Arka planda zamanlayıcı yoktur: süre, bir sonraki araç çağrısında (`get_market_data`, `get_portfolio`, `place_order`) denetlenir, yani bekleyen ajanın yoklaması günü ilerletir. Hiç emir verilmemiş bir gün zaman aşımına uğramaz (kullanılmayan oturum kendi kendine ilerlemez). Geç kalan emir yeni güne yazılır; `place_order` yanıtındaki `day` hangi güne yazıldığını gösterir.
+
 **Look-ahead:** Araçlar piyasayı yalnızca `MarketView` (bugünün kapanışına kadar) üzerinden okur; gelecekteki günleri değiştirmenin bugünkü yanıtı değiştirmediği testle kanıtlıdır. Yanıtlar LLM ajanlarının prompt'undaki biçimdedir: varlıklar `ASSET_A`…, tarih yerine gün numarası, fiyat düzeyi yerine getiriler (portföyde adet verilmez; adet + ağırlık fiyat düzeyini ele verirdi). `--split test` mühür nedeniyle reddedilir.
 
 **Yetkilendirme (NF3):**
@@ -116,7 +118,8 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 - Token'sız, bozuk, süresi dolmuş ya da oturumda olmayan bir ajana ait token'lı istek HTTP 401 alır.
 - Araçların hangi portföye dokunacağını yalnızca token belirler. `get_portfolio` ve `place_order`'daki isteğe bağlı `agent_id` başka bir ajanı gösterirse çağrı reddedilir ("Yetkisiz (403)"; MCP'de araç hataları HTTP durum kodu değil `isError` sonucu olarak döner) ve hiçbir portföy değişmez.
 - Token iptali yoktur: sızan token süresi dolana kadar geçerlidir; hepsini birden iptal etmek için `MINDEX_JWT_SECRET` değiştirilir. Token'lar veritabanında saklanmaz.
-- Sunucu varsayılan olarak yalnızca `127.0.0.1`'i dinler (SDK burada DNS rebinding korumasını açar). Geliştirme anahtarıyla (`change-me`) dışarıya açılmayı reddeder; dışarıya açılacaksa TLS sağlayan Caddy'nin arkasında çalıştırılmalıdır. Hız sınırlama henüz yoktur (NF3, #18).
+- Sunucu varsayılan olarak yalnızca `127.0.0.1`'i dinler (SDK burada DNS rebinding korumasını açar). Geliştirme anahtarıyla (`change-me`) dışarıya açılmayı reddeder; dışarıya açılacaksa TLS sağlayan Caddy'nin arkasında çalıştırılmalıdır.
+- Hız sınırı: ajan başına dakikada `MINDEX_MCP_REQUESTS_PER_MINUTE` (varsayılan 120) HTTP isteği; aşan istek MCP SDK'sına ulaşmadan HTTP 429 ve `Retry-After` alır. Anahtar token'ın adlandırdığı ajandır (aynı ajanın iki token'ı aynı bütçeyi paylaşır); geçerli token'ı olmayan istekler istemci adresine göre sayılır, böylece token denemek de sınırlıdır. Sayaçlar süreç belleğindedir (ADR-9).
 - `rationale` dış ajandan gelen güvenilmeyen metindir; şu an hiçbir prompt'a girmez.
 
 **Henüz yapılmayan: deney koşucusuna katılım.** MCP misafir ajanı kayıtlı bir deneyde (`mcp-guest`) hâlâ koşturulmaz; başlatma 422 verir. Neden: koşucu bir günü tek veritabanı işleminde, beklemeden işler ve yeniden başlatmada aynı sonucu bit bit üretir; dış ajanın emrini beklemek bu döngüye "gün başına bekleme" durumu ekler. Seçenekler:
@@ -125,6 +128,57 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 2. **Bekleyerek:** koşucu her gün misafirin emrini süre sınırıyla bekler, süre dolunca portföyü korur. Bunun için emirlerin veritabanında saklanması (yeni tablo ve migration), deneye `waiting` benzeri bir durum, token'ın deneye de bağlanması (`experiment_agent_id`) ve sürdürmede kayıtlı emirlerin yeniden oynatılması gerekir.
 
 `ArenaSession` bu işin sınırıdır: koşucu aynı arayüzü (bugünün görünümü, ajanın portföyü, emir verme) veritabanı destekli bir oturumla sağladığında araçlar ve yetkilendirme değişmeden kalır.
+
+## Gözlemlenebilirlik (NF4)
+
+Üç parça vardır: structlog logları, OpenTelemetry izleri (*span*) ve izlerin gönderildiği Langfuse. Kod [`backend/src/mindex/telemetry.py`](../backend/src/mindex/telemetry.py) ve [`logging_config.py`](../backend/src/mindex/logging_config.py) içindedir.
+
+**Ne izlenir.** Her LLM çağrısı bir span'dir; span'in süresi çağrının gecikmesidir.
+
+| Span | Nerede açılır | Altındaki span'ler | Sonuç (`mindex.outcome`) |
+|---|---|---|---|
+| `llm.decision` (iz kökü) | `LLMAgent.decide` | deneme başına `llm.call`; hafıza çağrısının `embedding`'i | `ok` · `held` (pozisyon korundu) |
+| `llm.postmortem` (iz kökü) | `postmortem()` | deneme başına `llm.call`; kabul edilen dersin `embedding`'i | `ok` · `rejected` |
+| `llm.call` | karar ve ders denemeleri | — | `ok` · karar için `invalid_json` / `schema_violation` / `portfolio_violation` · ders için `invalid_lesson` / `inconsistent` |
+| `embedding` | `LlamaServerEmbedder.embed` | — | `ok` |
+
+Sunucuya ulaşılamazsa sonuç, hatanın sınıf adıdır (`LLMUnavailableError`, `EmbeddingUnavailableError`). Span'ler şu etiketleri taşır: `mindex.experiment` (deney kimliği; Langfuse'ta oturum olarak da gruplanır), `mindex.agent`, `mindex.day` (simülasyonun gün numarası), `mindex.prompt_version`, `mindex.attempt`, `gen_ai.request.model` ve sunucu döndürdüyse `gen_ai.usage.input_tokens` / `output_tokens`. `llm.call` ayrıca modelin gördüğü prompt'u ve ham yanıtını taşır.
+
+**Anonimlik korunur.** Dışarı çıkan içerik, modelin gördüğünün aynısıdır: varlık kodları (`ASSET_A`...) ve gün numaraları. Yanıt, kodlar gerçek sembole çevrilmeden önce kaydedilir; post-mortem'in günü takvim tarihi olarak değil gün numarası olarak etiketlenir; embedding metinleri hiç gönderilmez. Testler dışa aktarılan span'lerde gerçek sembol ve tarih arar.
+
+**Kapalıyken hiçbir şey yapmaz.** `MINDEX_LANGFUSE_HOST`, `MINDEX_LANGFUSE_PUBLIC_KEY` ve `MINDEX_LANGFUSE_SECRET_KEY` üçü birden dolu değilse OpenTelemetry'nin boş (no-op) sağlayıcısı kullanılır: span kaydedilmez, ağ çağrısı yapılmaz, SDK yüklenmez, uyarı basılmaz. Testler ve CI böyle çalışır. Açıkken span'ler arka planda toplu gönderilir; Langfuse'a ulaşılamazsa izler kaybolur, koşu etkilenmez.
+
+**Karardan ize.** Kararın iz kimliği `decisions.trace_id` sütununa yazılır, API'de `traceId` olarak döner ve ajan sayfasındaki karar ayrıntısında görünür; Langfuse'ta bu kimlikle aranır. İzleme kapalıyken ve LLM çağırmayan ajanlarda (kural, PPO) değer boştur. İz kimliği, satır kimliği ve gecikme gibi rastgeledir ve hiçbir karara girdi olmaz; bu yüzden sürdürülen koşunun kesintisiz koşuyla bit bit aynı olması (NF2, NF5) etkilenmez. Yarıda kalıp geri alınan bir günün izi Langfuse'ta kalır, ama o güne ait karar satırı olmadığı için hiçbir karara bağlı değildir; gün yeniden işlenince yeni bir iz oluşur.
+
+**Loglar.** `MINDEX_ENV=production` iken loglar satır başına bir JSON nesnesidir, diğer ortamlarda okunaklı konsol çıktısıdır. Etkin bir span varken her log satırına `trace_id` ve `span_id` eklenir; böylece `llm_decision` satırı izine bağlanır.
+
+### Langfuse'u açmak (isteğe bağlı)
+
+Langfuse kendi sunucunuzda çalışır ve Mindex'in `docker-compose.yml` dosyasına eklenmemiştir: altı konteyner (web, işçi, PostgreSQL, ClickHouse, Redis, MinIO) ister ve varsayılan `docker compose up -d db` komutunu ağırlaştırmamalıdır.
+
+```bash
+# 1) Langfuse'u resmî compose dosyasıyla ayrı bir klasörde başlatın
+git clone https://github.com/langfuse/langfuse.git
+cd langfuse
+docker compose up -d          # arayüz: http://localhost:3000
+
+# 2) Arayüzde hesap, organizasyon ve proje oluşturun; proje ayarlarından API anahtarı üretin
+
+# 3) Mindex'in .env dosyasına yazın (.env commitlenmez)
+MINDEX_LANGFUSE_HOST=http://localhost:3000
+MINDEX_LANGFUSE_PUBLIC_KEY=pk-lf-...
+MINDEX_LANGFUSE_SECRET_KEY=sk-lf-...
+
+# 4) Mindex'i yeniden başlatın; açılışta "tracing_enabled" log satırı görünür
+cd backend && uv run mindex serve
+```
+
+Dikkat edilecekler:
+
+- Langfuse'un compose dosyası kendi PostgreSQL'ini ve Redis'ini de yayımlayabilir. Mindex'in veritabanı `127.0.0.1:5432`'yi kullandığı için çakışma olursa Langfuse tarafındaki port eşlemesini değiştirin ya da kaldırın; Mindex'inkine dokunmayın.
+- Başlatmadan önce Langfuse compose dosyasındaki `# CHANGEME` işaretli parolaları değiştirin.
+- İzler OTLP/HTTP ile `MINDEX_LANGFUSE_HOST` + `/api/public/otel/v1/traces` adresine, anahtarlar Basic kimlik doğrulamasıyla gönderilir. Bu uç nokta Langfuse 3.22 ve sonrasında vardır.
+- Kapatmak için anahtarları boşaltıp Mindex'i yeniden başlatmak yeterlidir.
 
 ## Temel tasarım kararları (ADR özeti)
 
@@ -140,6 +194,16 @@ ADR (*Architecture Decision Record*, mimari karar kaydı), her önemli tasarım 
 | ADR-6 | Forum mesajları güvenilmeyen veri | OWASP LLM01 prompt injection | — |
 | ADR-7 | Kimlik: Argon2id parola özeti + kısa ömürlü JWT (HS256, algoritma sabit); İP8'e kadar `Authorization: Bearer` başlığı ve `sessionStorage` | Geliştirmede arayüz ile API ayrı origin'de; cookie için CORS + CSRF önlemi gerekirdi. `sessionStorage` sekme kapanınca silinir. İP8'de Caddy ikisini aynı origin'den sunduğunda httpOnly cookie'ye geçilir | Şimdiden httpOnly cookie — CSRF ve CORS yükü; `localStorage` — XSS'te kalıcı token |
 | ADR-8 | MCP yetkisi: ajan başına imzalı JWT (`aud` = `mindex-mcp`); kimlik yalnızca token'dan, araç girdisinden değil | Şema değişikliği gerektirmez; kullanıcı token'larıyla karışmaz; başka portföye erişim yapısal olarak kapalı | Veritabanında özetlenmiş API anahtarı — iptal edilebilir ama tablo + migration ister (koşucu entegrasyonuyla birlikte) |
+| ADR-9 | Hız sınırlama süreç belleğinde, kayan pencereyle (`mindex.api.ratelimit`): giriş hesap ve istemci başına, kayıt istemci başına, MCP ajan başına | Bugün tek API süreci ve tek MCP süreci var; yeni bağımlılık ve Redis gidiş-dönüşü gerektirmez; saat enjekte edildiği için testler beklemeden çalışır | Redis'te sayaç — birden çok API süreci çalıştırıldığında gerekir (sayaçlar süreç başına olur, yeniden başlatmada sıfırlanır); Caddy'de sınırlama — hesap başına sayamaz |
+
+## Kimlik doğrulama ve HTTP güvenliği (NF3)
+
+Neyin zorlandığı ve bilinen sınırlar [SECURITY.md](../SECURITY.md)'de madde madde durur; burada tasarım notları vardır.
+
+- **Kaba kuvvet:** `POST /api/auth/login` iki anahtarla sayılır: e-posta (varsayılan 5 başarısız deneme / 5 dk) ve istemci adresi (20 deneme / 5 dk; tek adresten çok hesaba parola denemeyi keser). `POST /api/auth/register` istemci adresi başına 5 / 5 dk'dır. Aşan istek `429` + `Retry-After` (saniye) alır; gövde diğer hatalarla aynı zarftadır (`{detail}`), arayüz mesajı giriş formunda gösterir. Sayım parolaya bakılmadan önce ve kayıtlı olmayan e-postalar için de yapılır: 429 hesabın var olup olmadığını söylemez. Başarılı giriş hesabın sayacını sıfırlar, adresinkini sıfırlamaz. Reddedilen istek sayılmaz, pencere kayar.
+- **İstemci adresi:** API yalnızca bağlantının karşı ucunu (`request.client`) okur, `X-Forwarded-For` başlığını kendisi ayrıştırmaz (istemci bunu uydurabilir). Caddy'nin arkasında uvicorn bu adresi yalnızca güvendiği vekillerden gelen başlıkla değiştirir; İP8'de Caddy ayrı bir konteynerde çalışacağı için `FORWARDED_ALLOW_IPS` Caddy'nin adresine ayarlanmalıdır, yoksa bütün kullanıcılar tek adres (Caddy) sayılır ve istemci sınırı herkesi birlikte keser.
+- **Başlıklar:** API her yanıta `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` ekler; `/api/auth/*` yanıtları (token taşır) `Cache-Control: no-store` alır. HSTS ve arayüzün `Content-Security-Policy` başlığı TLS'i sonlandıran ve statik dosyaları sunan Caddy'nin işidir (İP8).
+- **CORS:** Bilerek yoktur. Arayüz ve API aynı origin'den sunulur (geliştirmede Vite vekili, dağıtımda Caddy), kimlik `Authorization` başlığındadır (cookie yok, dolayısıyla CSRF yüzeyi yok); API hiçbir `Access-Control-Allow-*` başlığı göndermediği için tarayıcılar başka sitelerin yanıtı okumasını engeller (testli).
 
 ---
 

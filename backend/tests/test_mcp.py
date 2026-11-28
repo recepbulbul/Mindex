@@ -16,6 +16,7 @@ from starlette.testclient import TestClient
 from conftest import synthetic_frame
 from mindex import cli
 from mindex.agents.llm import asset_features
+from mindex.api.ratelimit import RateLimiter
 from mindex.api.security import InvalidTokenError, decode_token, issue_token
 from mindex.config import Settings
 from mindex.data.snapshot import write_snapshot
@@ -23,7 +24,7 @@ from mindex.data.splits import SPLITS, Split
 from mindex.db.models import UserRole
 from mindex.domain.decision import Allocation, Asset, Decision
 from mindex.mcp.auth import AgentTokenVerifier, decode_agent_token, issue_agent_token
-from mindex.mcp.server import build_server
+from mindex.mcp.server import build_server, http_app
 from mindex.mcp.session import ArenaSession, SessionFinishedError
 from mindex.sim.market import Bar, MarketData, MarketView
 
@@ -365,3 +366,100 @@ def test_cli_refuses_a_public_server_with_the_placeholder_secret(
     monkeypatch.setattr(cli, "get_settings", lambda: Settings(_env_file=None))  # pyright: ignore[reportCallIssue]
     with pytest.raises(SystemExit, match="MINDEX_JWT_SECRET"):
         cli.mcp_app(snapshot, Split.VALIDATION, ["a"], "0.0.0.0", 8765)  # noqa: S104
+
+
+# ---------------------------------------------------------------- NF3: idle guests, rate limit
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_idle_guest_holds_after_the_timeout_and_the_day_advances(market: MarketData) -> None:
+    clock = FakeClock()
+    session = ArenaSession(market, ["a", "b"], start=START, idle_timeout=30, clock=clock)
+    clock.now += 500
+    assert session.tick() is False  # nobody ordered: an unused session does not run away
+    assert session.place_order("a", order({Asset.BTC: 1.0})) is False
+    clock.now += 29
+    assert session.tick() is False
+    assert session.step == 0
+    clock.now += 1
+    assert session.tick() is True  # b stayed silent for 30 s after a's order
+    assert (session.step, session.waiting_for) == (1, 2)
+    assert session.portfolio("a").holdings.keys() == {Asset.BTC}
+    assert (session.portfolio("b").cash, session.portfolio("b").holdings) == (10_000.0, {})
+    assert session.tick() is False  # the new day waits for its own first order
+
+    # A late order counts for the new day, and the timer restarts with it.
+    clock.now += 100
+    assert session.place_order("b", order({Asset.ETH: 0.5})) is False
+    assert session.step == 1
+    clock.now += 30
+    assert session.place_order("a", order({Asset.BTC: 1.0})) is False  # day 1 timed out first
+    assert session.step == 2
+    assert session.portfolio("b").holdings.keys() == {Asset.ETH}
+
+
+def test_without_a_timeout_the_day_waits_for_everyone(market: MarketData) -> None:
+    clock = FakeClock()
+    session = ArenaSession(market, ["a", "b"], start=START, clock=clock)
+    session.place_order("a", order({}))
+    clock.now += 10**6
+    assert session.tick() is False
+    assert session.step == 0
+
+
+def test_a_tool_call_moves_a_timed_out_day(market: MarketData) -> None:
+    clock = FakeClock()
+    session = ArenaSession(market, ["a", "b"], start=START, idle_timeout=30, clock=clock)
+    with TestClient(http_app(session, SETTINGS, host="127.0.0.1", port=8765), base_url=URL) as http:
+        arena = Arena(http, session)
+        arena.ok("a", "place_order", allocations=[], **ORDER)
+        assert arena.ok("a", "get_market_data")["day"] == 0
+        clock.now += 30
+        assert arena.ok("a", "get_market_data")["day"] == 1  # a only polled; b never ordered
+
+
+def test_requests_are_limited_per_agent_token(market: MarketData) -> None:
+    clock = FakeClock()
+    settings = SETTINGS.model_copy(update={"mcp_requests_per_minute": 3})
+    session = ArenaSession(market, ["a", "b"], start=START)
+    app = http_app(session, settings, host="127.0.0.1", port=8765, limiter=RateLimiter(clock))
+    call: dict[str, Any] = {"name": "get_portfolio", "arguments": {}}
+    with TestClient(app, base_url=URL) as http:
+        arena = Arena(http, session)
+        a, b = issue_agent_token(SETTINGS, "a", DAY), issue_agent_token(SETTINGS, "b", DAY)
+        assert [arena.post("tools/call", call, a).status_code for _ in range(3)] == [200] * 3
+        clock.now += 20
+        limited = arena.post("tools/call", call, a)
+        assert limited.status_code == 429
+        assert limited.headers["Retry-After"] == "40"
+        assert limited.json() == {"detail": "Çok fazla istek. Biraz sonra tekrar deneyin."}
+        # A second token of the same agent shares the budget; another agent has its own.
+        other_token = issue_agent_token(SETTINGS, "a", 2 * DAY)
+        assert arena.post("tools/call", call, other_token).status_code == 429
+        assert arena.post("tools/call", call, b).status_code == 200
+        clock.now += 40
+        assert arena.post("tools/call", call, a).status_code == 200
+
+
+def test_requests_without_a_valid_token_are_limited_by_address(market: MarketData) -> None:
+    settings = SETTINGS.model_copy(update={"mcp_requests_per_minute": 2})
+    session = ArenaSession(market, ["a"], start=START)
+    app = http_app(session, settings, host="127.0.0.1", port=8765, limiter=RateLimiter(FakeClock()))
+    call: dict[str, Any] = {"name": "get_portfolio", "arguments": {}}
+    with TestClient(app, base_url=URL) as http:
+        arena = Arena(http, session)
+        stranger = issue_agent_token(SETTINGS, "stranger", DAY)
+        statuses = [
+            arena.post("tools/call", call, t).status_code for t in (None, "garbage", stranger)
+        ]
+        assert statuses == [401, 401, 429]  # guessing tokens does not get a fresh budget
+        # The agent's own budget is untouched by the strangers at its address.
+        own = issue_agent_token(SETTINGS, "a", DAY)
+        assert arena.post("tools/call", call, own).status_code == 200

@@ -56,6 +56,7 @@ import structlog
 from sqlalchemy import Engine, select, text
 from sqlalchemy.orm import Session
 
+from mindex import telemetry
 from mindex.agents.base import BaseAgent
 from mindex.agents.llm import (
     DECISION_V1,
@@ -470,6 +471,7 @@ class Recorded:
     read_weights: tuple[float, ...] = ()  # ... with the sender weight w of each
     post: PostOut | None = None  # what the decision said on the forum
     failures: tuple[FailureKind, ...] = ()  # why each failed attempt failed
+    trace_id: str | None = None  # the decision's trace (NF4); None when tracing is off
 
 
 class RecordingAgent:
@@ -499,6 +501,7 @@ class RecordingAgent:
                 inner.last_weights,
                 inner.last_post,
                 inner.last_failures,
+                inner.last_trace_id,
             )
         else:
             self.last = Recorded(decision, dict(obs.weights), 1, latency)
@@ -555,7 +558,8 @@ class ExperimentRunner:
                 log.info("experiment_claimed_elsewhere", experiment_id=str(experiment_id))
                 return
             try:
-                self.advance(experiment_id, max_days)
+                with telemetry.scope(experiment=str(experiment_id)):
+                    self.advance(experiment_id, max_days)
             except Exception as exc:
                 self.fail(experiment_id, exc)
 
@@ -763,6 +767,8 @@ class ExperimentRunner:
                 regime_hint=regimes[t + 1],
                 max_retries=self.settings.llm_max_retries,
                 source_trade_id=fill_ids.get(trip.fills[-1]),
+                agent=ea.agent.slug,
+                day=(exit_day - exp.start_date).days,  # as in the prompts: a number, no date
             )
             valid = [a for a in result.attempts if a.schema_valid]
             if not result.llm_unavailable:
@@ -839,6 +845,7 @@ class ExperimentRunner:
             held_position=d is None,
             failures=[str(kind) for kind in rec.failures],
             latency_ms=rec.latency_ms,
+            trace_id=rec.trace_id,
         )
         session.add(decision)
         session.flush()  # the rows below reference it; the mappers declare no relationships

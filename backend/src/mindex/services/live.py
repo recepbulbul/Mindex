@@ -34,6 +34,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from mindex import telemetry
 from mindex.agents.llm import LLMUnavailableError
 from mindex.config import Settings
 from mindex.data.sources import DAY_MS, OhlcvSource, fetch_daily_candles, from_ms, to_ms
@@ -332,7 +333,8 @@ class _Book:
     def advance(self) -> None:
         """Decide and settle every day that can be; an unreachable LLM is retried later."""
         try:
-            self.live.runner.advance(self.id)
+            with telemetry.scope(experiment=str(self.id)):
+                self.live.runner.advance(self.id)
         except LLMUnavailableError as exc:
             log.warning("live_llm_unavailable", experiment_id=str(self.id), error=str(exc))
             self.retry_at = self.live.clock() + LLM_RETRY_SECONDS

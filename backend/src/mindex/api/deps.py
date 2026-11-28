@@ -1,5 +1,6 @@
 """Request dependencies: settings, the current user and role checks (F1)."""
 
+import math
 from collections.abc import Callable
 from typing import Annotated, cast
 
@@ -7,6 +8,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from mindex.api.ratelimit import RateLimiter
 from mindex.api.security import InvalidTokenError, decode_token
 from mindex.config import Settings, get_settings
 from mindex.db.models import User, UserRole
@@ -77,3 +79,27 @@ def get_job_queue(request: Request) -> JobQueue:
 
 
 JobQueueDep = Annotated[JobQueue, Depends(get_job_queue)]
+
+
+TOO_MANY_REQUESTS = "Çok fazla deneme. Biraz sonra tekrar deneyin."
+
+
+def get_rate_limiter(request: Request) -> RateLimiter:
+    return cast(RateLimiter, request.app.state.rate_limiter)
+
+
+RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]
+
+
+def client_address(request: Request) -> str:
+    """The peer address. Behind the reverse proxy uvicorn replaces it with the forwarded one,
+    but only for proxies it trusts (`FORWARDED_ALLOW_IPS`); the header is never read here."""
+    return request.client.host if request.client else "unknown"
+
+
+def too_many_requests(retry_after: float) -> HTTPException:
+    return HTTPException(
+        status.HTTP_429_TOO_MANY_REQUESTS,
+        TOO_MANY_REQUESTS,
+        headers={"Retry-After": str(math.ceil(retry_after))},
+    )

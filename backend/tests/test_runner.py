@@ -17,11 +17,12 @@ import polars as pl
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from pydantic import SecretStr
 from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.orm import Session, sessionmaker
 
-from conftest import synthetic_frame
+from conftest import synthetic_frame, trace_hex
 from mindex.agents.llm import (
     DECISION_V1,
     DECISION_V2,
@@ -749,8 +750,10 @@ def test_agent_detail(api: TestClient, viewer: dict[str, str], finished: uuid.UU
     first = d["decisions"][0]
     assert set(first) == {
         "id", "agentId", "day", "targetWeights", "confidence", "rationale", "regime",
-        "attempts", "heldPosition", "failures", "latencyMs", "memories", "forumMessageIds",
+        "attempts", "heldPosition", "failures", "latencyMs", "traceId", "memories",
+        "forumMessageIds",
     }  # fmt: skip
+    assert first["traceId"] is None  # tracing is off without Langfuse keys
     failed = [x for x in d["decisions"] if x["attempts"] == 3]
     assert failed
     assert all(x["failures"] == ["invalid_json"] * 3 for x in failed)
@@ -1359,6 +1362,60 @@ def test_resume_with_memory_is_bit_for_bit(
     assert got["memories"], "the run wrote lessons"
     assert got["recalled"], "and its later decisions recalled them"
     assert got == want
+
+
+def test_traced_run_links_decisions_to_traces_and_changes_nothing_else(
+    api: TestClient,
+    researcher: dict[str, str],
+    db_session: Session,
+    sessions: Callable[[], Session],
+    settings: Settings,
+    c1_run: uuid.UUID,
+    spans: InMemorySpanExporter,
+) -> None:
+    rows = db_session.scalars(select(DecisionRow))
+    assert all(d.trace_id is None for d in rows)  # `c1_run` ran before tracing was switched on
+
+    traced = _started(api, researcher, agentIds=MEMORY_AGENTS, condition="C1")
+    memory_runner(sessions, settings)(traced)
+    assert _status(db_session, traced) is ExperimentStatus.COMPLETED
+    # Trace ids are random, like row ids and latency: `_record` leaves them out, and a run is
+    # otherwise the same with and without tracing (NF4 must not touch NF5).
+    assert _record(db_session, traced) == _record(db_session, c1_run)
+
+    finished = spans.get_finished_spans()
+    assert all((s.attributes or {})["mindex.experiment"] == str(traced) for s in finished)
+    by_trace = {
+        trace_hex(s): dict(s.attributes or {}) for s in finished if s.name == "llm.decision"
+    }
+    for slug in MEMORY_AGENTS:
+        link = _link(db_session, traced, slug)
+        decisions = list(
+            db_session.scalars(
+                select(DecisionRow).where(DecisionRow.experiment_agent_id == link.id)
+            )
+        )
+        if slug == "buy-hold-btc":
+            assert all(d.trace_id is None for d in decisions)  # no LLM call, no trace
+            continue
+        assert len({d.trace_id for d in decisions}) == len(decisions) == 50
+        for d in decisions:
+            assert d.trace_id is not None
+            assert by_trace[d.trace_id]["mindex.agent"] == slug
+            assert by_trace[d.trace_id]["mindex.day"] == (d.day - START).days
+
+    lessons = [dict(s.attributes or {}) for s in finished if s.name == "llm.postmortem"]
+    assert lessons
+    assert all(a["mindex.agent"] in MEMORY_AGENTS for a in lessons)
+    assert all(0 < cast(int, a["mindex.day"]) <= 50 for a in lessons)
+    # The look-ahead protocol holds in what is exported: codes and day numbers only.
+    exported = json.dumps([dict(s.attributes or {}) for s in finished], ensure_ascii=False)
+    assert "ASSET_A" in exported
+    for leak in ("BTC", "ETH", "2025-"):
+        assert leak not in exported.replace("buy-hold-btc", "")
+
+    shown = api.get(f"/api/experiments/{traced}/agents/llm-momentum", headers=researcher)
+    assert {d["traceId"] for d in shown.json()["decisions"]} <= set(by_trace)
 
 
 def test_unreachable_llm_during_a_post_mortem_stops_the_run_and_it_resumes(

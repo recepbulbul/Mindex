@@ -325,6 +325,7 @@ function DecisionRow({
                   confidence: d.confidence,
                   regime: d.regime,
                   latency_ms: d.latencyMs,
+                  ...(d.traceId && { trace_id: d.traceId }),
                 },
                 null,
                 2,

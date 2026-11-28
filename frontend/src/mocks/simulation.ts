@@ -250,6 +250,7 @@ export function simulate(exp: Experiment): Simulation {
           heldPosition,
           failures,
           latencyMs: Math.round(2500 + Math.abs(rng.normal()) * 2800),
+          traceId: null,
           memories: hasMemory ? recalled : [],
           forumMessageIds: [],
         })
