@@ -12,9 +12,12 @@ from fastapi import APIRouter, Depends, FastAPI, Response, status
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
+from starlette.datastructures import MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mindex import __version__
 from mindex.api import errors
+from mindex.api.ratelimit import RateLimiter
 from mindex.api.routers import agents, auth, experiments, results, studies
 from mindex.api.schemas import ApiErrorBody, ExperimentUpdate, Health
 from mindex.config import get_settings
@@ -73,6 +76,39 @@ def _with_schema_only_models(app: FastAPI) -> None:
     app.openapi = openapi
 
 
+# The API answers JSON only (NF3): never sniffed as another type, never framed, no referrer.
+# HSTS belongs to the TLS terminator (Caddy). No CORS middleware on purpose: the UI and the
+# API share one origin (Vite proxy in development, Caddy in deployment), so browsers refuse
+# every cross-origin read.
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
+AUTH_PREFIX = f"{API_PREFIX}/auth/"  # responses carry a token or account data: never cached
+
+
+class SecurityHeaders:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                for name, value in SECURITY_HEADERS.items():
+                    headers[name] = value
+                if scope["path"].startswith(AUTH_PREFIX):
+                    headers["Cache-Control"] = "no-store"
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
 def create_app(**kwargs: object) -> FastAPI:
     app = FastAPI(
         **kwargs,  # pyright: ignore[reportArgumentType]
@@ -83,6 +119,8 @@ def create_app(**kwargs: object) -> FastAPI:
         redoc_url=None,
     )
     errors.install(app)
+    app.add_middleware(SecurityHeaders)
+    app.state.rate_limiter = RateLimiter()
     app.include_router(health_router, prefix=API_PREFIX)
     for router in (
         auth.router,
