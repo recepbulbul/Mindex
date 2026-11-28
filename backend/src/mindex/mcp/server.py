@@ -6,8 +6,10 @@ number instead of a date, returns instead of price levels (docs/04-ai-pipeline.m
 
 Authorisation (NF3): every request needs an agent token (`mindex.mcp.auth`); the caller is
 the agent that token names. A call that names another agent's portfolio is refused.
+`http_app` adds the request limit per agent token.
 """
 
+import math
 from typing import Any
 
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -15,11 +17,15 @@ from mcp.server.auth.settings import AuthSettings
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import AnyHttpUrl, BaseModel, ValidationError
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from mindex.agents.llm import anonymise, asset_features
+from mindex.api.ratelimit import RateLimiter
+from mindex.api.security import InvalidTokenError
 from mindex.config import Settings
 from mindex.domain.decision import Decision
-from mindex.mcp.auth import AgentTokenVerifier
+from mindex.mcp.auth import AgentTokenVerifier, decode_agent_token
 from mindex.mcp.session import ArenaSession, SessionFinishedError
 
 INSTRUCTIONS = (
@@ -64,6 +70,7 @@ def build_server(session: ArenaSession, settings: Settings, *, url: str) -> MCPS
         """Bugünün kapanışına kadarki piyasa: varlık başına son 30 günün getirileri ve
         göstergeler. Varlıklar anonim kodlarla (ASSET_A...), gün sıra numarasıyla verilir."""
         caller_of(None)
+        session.tick()
         view = session.view
         costs = session.costs
         return {
@@ -79,6 +86,7 @@ def build_server(session: ArenaSession, settings: Settings, *, url: str) -> MCPS
         """Çağıran ajanın portföyü, bugünün kapanış fiyatlarıyla. `agent_id` vermeyin; verilirse
         token'ın ajanı olmak zorundadır."""
         agent = caller_of(agent_id)
+        session.tick()
         view = session.view
         prices = {a: view.bar(a).close for a in view.assets}
         portfolio = session.portfolio(agent)
@@ -133,3 +141,68 @@ def build_server(session: ArenaSession, settings: Settings, *, url: str) -> MCPS
         }
 
     return server
+
+
+RATE_WINDOW_SECONDS = 60.0
+TOO_MANY_REQUESTS = "Çok fazla istek. Biraz sonra tekrar deneyin."
+
+
+class AgentRateLimit:
+    """At most `settings.mcp_requests_per_minute` HTTP requests per agent (NF3), answered
+    with 429 and `Retry-After` before the MCP SDK sees the request. The key is the agent a
+    valid token names; anything else (no token, a bad one) is keyed by the peer address, so
+    guessing tokens is limited too."""
+
+    def __init__(
+        self, app: ASGIApp, settings: Settings, agent_ids: frozenset[str], limiter: RateLimiter
+    ) -> None:
+        self.app = app
+        self._settings = settings
+        self._agent_ids = agent_ids
+        self._limiter = limiter
+
+    def _key(self, scope: Scope) -> str:
+        headers = dict(scope["headers"])
+        scheme, _, token = headers.get(b"authorization", b"").decode("latin-1").partition(" ")
+        if scheme.lower() == "bearer":
+            try:
+                agent_id, _ = decode_agent_token(self._settings, token)
+            except InvalidTokenError:
+                pass
+            else:
+                if agent_id in self._agent_ids:
+                    return f"agent:{agent_id}"
+        client = scope.get("client")
+        return f"client:{client[0] if client else 'unknown'}"
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            wait = self._limiter.hit(
+                self._key(scope), self._settings.mcp_requests_per_minute, RATE_WINDOW_SECONDS
+            )
+            if wait:
+                response = JSONResponse(
+                    {"detail": TOO_MANY_REQUESTS},
+                    status_code=429,
+                    headers={"Retry-After": str(math.ceil(wait))},
+                )
+                await response(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+def http_app(
+    session: ArenaSession,
+    settings: Settings,
+    *,
+    host: str,
+    port: int,
+    limiter: RateLimiter | None = None,
+) -> ASGIApp:
+    """The server as it is served: streamable HTTP at `/mcp` behind the per-agent limit."""
+    server = build_server(session, settings, url=f"http://{host}:{port}")
+    app = server.streamable_http_app(json_response=True, stateless_http=True, host=host)
+    # `is None`, not `or`: a limiter with no hits yet has length 0 and is falsy.
+    return AgentRateLimit(
+        app, settings, session.agent_ids, RateLimiter() if limiter is None else limiter
+    )
