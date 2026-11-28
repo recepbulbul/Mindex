@@ -110,6 +110,7 @@ export const seedExperiments = (): Experiment[] => [
     agentIds: CORE_AGENT_IDS,
     seed: 7,
     createdAt: '2026-10-01T00:00:00Z',
+    live: { stream: 'connected', llmDown: false },
   },
   {
     ...base,

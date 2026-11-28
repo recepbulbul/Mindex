@@ -244,10 +244,9 @@ describe('mock start mirrors the backend runner', () => {
     },
   )
 
-  it('refuses live runs, MCP guests and buy-hold-btc without BTC', async () => {
+  it('refuses MCP guests and buy-hold-btc without BTC', async () => {
     signIn('researcher')
     const refusals: [Partial<ExperimentCreate>, string, RegExp][] = [
-      [{ mode: 'live', startDate: '2026-10-01', endDate: null }, 'mode', /Canlı/],
       [{ condition: 'C0', agentIds: ['mcp-guest', 'ma-cross'] }, 'agentIds', /MCP/],
       [
         { condition: 'C0', assets: ['ETH'], agentIds: ['buy-hold-btc', 'ma-cross'] },
