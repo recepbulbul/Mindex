@@ -526,6 +526,9 @@ def study_status(study_id: str) -> None:
             f"[{c.sharpe_ci_low:>6.2f}, {c.sharpe_ci_high:>6.2f}]  {c.max_drawdown:>6.1%} "
             f"{c.total_return:>7.1%} {herd:>5}  {lesson:<5} {failed}"
         )
+    filters = sorted({f for c in result.conditions for f in c.forum_filters})
+    if filters:
+        print(f"forum filtresi: {', '.join(filters)}")
     print("hata: başarısız karar denemeleri (geçersiz JSON / şema ihlali / portföy kuralı)")
     for d in result.differences:
         print(
