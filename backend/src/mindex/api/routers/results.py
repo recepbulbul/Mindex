@@ -51,6 +51,7 @@ from mindex.db.models import (
     DecisionMemory,
     DecisionRow,
     Experiment,
+    ExperimentMode,
     ExperimentStatus,
     ForumMessageRow,
     MemoryRow,
@@ -72,6 +73,7 @@ from mindex.services.runner import (
     agent_available,
     agent_rows,
     experiment_market,
+    live_market,
     load_market,
 )
 from mindex.services.study import StudyMismatchError, compare, decision_failures
@@ -125,9 +127,9 @@ def _snapshots(
 SNAPSHOT_ERRORS = (DataUnavailableError, DataQualityError, FileNotFoundError)
 
 
-def _market(exp: Experiment, settings: Settings) -> MarketData:
+def _market(session: SessionDep, exp: Experiment, settings: Settings) -> MarketData:
     try:
-        return experiment_market(exp, settings)[0]
+        return experiment_market(session, exp, settings)[0]
     except SNAPSHOT_ERRORS:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, NO_PRICES) from None
 
@@ -157,7 +159,7 @@ def timeline(
             experiment_id=str(exp.id), days=[], regimes=[], candles={}, runs=[], trades=[]
         )
         return empty
-    market = _market(exp, settings)
+    market = _market(session, exp, settings)
     index = [market.index_of(d) for d in days]
 
     runs = [
@@ -325,7 +327,9 @@ def _metrics(agent_id: str, kind: str, book: AgentBook) -> AgentMetrics:
     )
 
 
-def _benchmark(exp: Experiment, settings: Settings, state: SimState) -> AgentMetrics:
+def _benchmark(
+    session: SessionDep, exp: Experiment, settings: Settings, state: SimState
+) -> AgentMetrics:
     """BTC buy-and-hold over the same days and costs; simulated when not in the experiment."""
     if BENCHMARK_ID in state.books:
         return _metrics(BENCHMARK_ID, "rule", state.books[BENCHMARK_ID])
@@ -333,9 +337,12 @@ def _benchmark(exp: Experiment, settings: Settings, state: SimState) -> AgentMet
         return AgentMetrics(
             agent_id=BENCHMARK_ID, total_return=0.0, sharpe=0.0, max_drawdown=0.0, trades=0
         )
-    last_day = _market(exp, settings).days[state.t]
+    last_day = _market(session, exp, settings).days[state.t]
     try:
-        btc, start = load_market(settings.snapshot_dir, exp.start_date, last_day, ["BTC"])
+        if exp.mode is ExperimentMode.LIVE:  # the live runner stores BTC for every experiment
+            btc, start = live_market(session, exp.start_date, last_day, ["BTC"])
+        else:
+            btc, start = load_market(settings.snapshot_dir, exp.start_date, last_day, ["BTC"])
     except SNAPSHOT_ERRORS:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, NO_PRICES) from None
     sim = Simulator(
@@ -372,7 +379,7 @@ def report(
     return ReportOut(
         experiment_id=str(exp.id),
         agents=agents,
-        benchmark=_benchmark(exp, settings, state),
+        benchmark=_benchmark(session, exp, settings, state),
         herd_correlation=herd,
         decision_failures=decision_failures(session, [exp.id])[exp.id],
         conditions=_study_conditions(session, exp),

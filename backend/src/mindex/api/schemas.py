@@ -204,6 +204,15 @@ class ExperimentUpdate(ApiModel):
     slippage_bps: float | None = None
 
 
+class LiveStatusOut(ApiModel):
+    """A queued or running live experiment's feed (F4). `degraded`: no Binance connection for
+    five minutes (still retrying). `llm_down`: the LLM server is unreachable, so the last
+    closed day waits; it is retried every minute."""
+
+    stream: Literal["connecting", "connected", "reconnecting", "degraded"]
+    llm_down: bool
+
+
 class ExperimentOut(ApiModel):
     id: str
     name: str
@@ -222,6 +231,7 @@ class ExperimentOut(ApiModel):
     created_at: datetime
     error: str | None = None  # why the last run failed (status "failed"), else null
     study_id: str | None = None  # the study it belongs to, if any
+    live: LiveStatusOut | None = None  # a queued or running live experiment's feed, else null
 
 
 class AgentOut(ApiModel):

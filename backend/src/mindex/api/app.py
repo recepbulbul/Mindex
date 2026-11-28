@@ -15,10 +15,11 @@ from sqlalchemy.orm import Session
 
 from mindex import __version__
 from mindex.api import errors
-from mindex.api.routers import agents, auth, experiments, results, studies
+from mindex.api.routers import agents, auth, experiments, live, results, studies
 from mindex.api.schemas import ApiErrorBody, ExperimentUpdate, Health
 from mindex.config import get_settings
 from mindex.db.session import get_session, get_sessionmaker
+from mindex.services.live import LiveHub, LiveRunner, LiveSupervisor, binance_streams
 from mindex.services.runner import ExperimentRunner, InProcessQueue, resume_interrupted
 
 API_PREFIX = "/api"
@@ -92,6 +93,8 @@ def create_app(**kwargs: object) -> FastAPI:
         studies.router,
     ):
         app.include_router(router, prefix=API_PREFIX, responses=ERROR_RESPONSES)
+    app.include_router(live.router, prefix=API_PREFIX)
+    app.state.live_hub = LiveHub()  # what the live runner publishes, the WebSocket forwards
     _with_schema_only_models(app)
     return app
 
@@ -99,7 +102,11 @@ def create_app(**kwargs: object) -> FastAPI:
 @asynccontextmanager
 async def _runner(app: FastAPI) -> AsyncGenerator[None]:
     sessions = get_sessionmaker()
-    jobs = InProcessQueue(ExperimentRunner(sessions, get_settings()))
+    settings = get_settings()
+    runner = ExperimentRunner(sessions, settings)
+    live_runner = LiveRunner(runner, app.state.live_hub, binance_streams(settings))
+    work = LiveSupervisor(runner, live_runner)  # live experiments get their own thread
+    jobs = InProcessQueue(work)
     app.state.job_queue = jobs
     resume_interrupted(sessions, jobs)
     try:
@@ -107,6 +114,7 @@ async def _runner(app: FastAPI) -> AsyncGenerator[None]:
     finally:
         # The current day is committed or rolled back as a whole; restart resumes it.
         jobs.close(timeout=5)
+        work.close(timeout=5)
 
 
 def create_server_app() -> FastAPI:

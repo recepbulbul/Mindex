@@ -576,7 +576,6 @@ def test_start_rules(
     [
         ({"agentIds": ["mcp-guest", "equal-weight"]}, "agentIds"),
         ({"agentIds": ["buy-hold-btc", "ma-cross"], "assets": ["ETH"]}, "agentIds"),
-        ({"mode": "live", "startDate": "2026-10-01", "endDate": None}, "mode"),
     ],
 )
 def test_start_refuses_what_the_runner_cannot_run(

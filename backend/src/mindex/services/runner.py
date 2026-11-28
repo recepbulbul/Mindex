@@ -20,8 +20,12 @@ every sender weighs the same; C3: by the reader's trust) and may post one view i
 decision answer. Posts, reads, verdicts and trust are written in the day's transaction too
 (`mindex.forum.store`), so a resumed forum run is bit for bit an uninterrupted one.
 
+`live` experiments (F4) use the same day loop on the closed daily bars `mindex.services.live`
+stores from the Binance stream instead of the snapshot: every call of `advance` continues from
+the checkpoint over the days that closed since, and leaves the experiment `running`.
+
 Scope until later work packages (refused with an explicit message, never run silently):
-- `live` mode (P7) and external MCP agents;
+- external MCP agents;
 - the PPO agent without a trained artefact (`MINDEX_PPO_MODEL_DIR`; training needs torch,
   which runs on the GPU machine).
 
@@ -70,8 +74,8 @@ from mindex.agents.llm import (
 )
 from mindex.agents.rule import BuyAndHoldAgent, EqualWeightAgent, MovingAverageCrossAgent
 from mindex.config import Settings
-from mindex.data.snapshot import load_split
-from mindex.data.splits import SPLITS, ensure_readable
+from mindex.data.snapshot import SCHEMA, load_split
+from mindex.data.splits import FULL_RANGE, SPLITS, ensure_readable
 from mindex.db.models import (
     AgentKindDb,
     AgentRow,
@@ -83,6 +87,7 @@ from mindex.db.models import (
     ExperimentMode,
     ExperimentStatus,
     PortfolioSnapshot,
+    PriceRow,
     TradeRow,
     TradeSide,
 )
@@ -208,9 +213,64 @@ def load_market(
     return market, first
 
 
-def experiment_market(exp: Experiment, settings: Settings) -> tuple[MarketData, int]:
+LIVE_FIRST_DAY = FULL_RANGE.end + timedelta(days=1)  # live data starts after the snapshots
+
+
+def live_since(start: date) -> date:
+    """The first bar a live experiment starting on `start` reads: the indicator warm-up, but
+    never a day of the snapshots' range (whose last part is the sealed test set)."""
+    return max(start - timedelta(days=LOOKBACK_DAYS), LIVE_FIRST_DAY)
+
+
+def live_market(
+    session: Session, start: date, end: date | None, assets: Sequence[str]
+) -> tuple[MarketData, int]:
+    """`load_market` for live mode: the closed daily bars stored in `prices` from
+    `live_since(start)` on (to `end`, or everything so far). Reads no snapshot file. Fear &
+    Greed and funding are not part of the stream, so both are missing (None) on every day.
+
+    The first day and every later day must be there without a hole: a checkpoint's day index
+    is only stable (and a resumed run only identical) on an unbroken calendar."""
+    since = live_since(start)
+    query = (
+        select(PriceRow)
+        .where(PriceRow.asset.in_(list(assets)), PriceRow.day >= since)
+        .order_by(PriceRow.asset, PriceRow.day)
+    )
+    if end is not None:
+        query = query.where(PriceRow.day <= end)
+    rows = [
+        {
+            "asset": r.asset,
+            "day": r.day,
+            "open": float(r.open),
+            "high": float(r.high),
+            "low": float(r.low),
+            "close": float(r.close),
+            "volume": float(r.volume),
+            "fear_greed": r.fear_greed,
+            "funding_rate": None if r.funding_rate is None else float(r.funding_rate),
+        }
+        for r in session.scalars(query)
+    ]
+    if {r["asset"] for r in rows} != set(assets):
+        raise DataUnavailableError("no closed live bar for every asset yet")
+    market = MarketData.from_frame(pl.DataFrame(rows, schema=SCHEMA))
+    if list(market.days) != [since + timedelta(days=i) for i in range(len(market))]:
+        raise DataUnavailableError("the stored live bars have a hole")
+    first = next((i for i, d in enumerate(market.days) if d >= start), None)
+    if first is None or first >= len(market) - 1:
+        raise DataUnavailableError("no bar has closed after the experiment's first day yet")
+    return market, first
+
+
+def experiment_market(
+    session: Session, exp: Experiment, settings: Settings
+) -> tuple[MarketData, int]:
+    if exp.mode is ExperimentMode.LIVE:
+        return live_market(session, exp.start_date, None, exp.assets)
     if exp.end_date is None:
-        raise DataUnavailableError("open-ended (live) experiments have no replay period")
+        raise DataUnavailableError("a replay needs an end date")
     return load_market(settings.snapshot_dir, exp.start_date, exp.end_date, exp.assets)
 
 
@@ -317,8 +377,6 @@ def runnable_errors(
 ) -> dict[str, str]:
     """Why this runner cannot run `exp`, keyed by the configuration field to change."""
     errors: dict[str, str] = {}
-    if exp.mode is ExperimentMode.LIVE:
-        errors["mode"] = "Canlı mod koşucuda henüz desteklenmiyor (İP7)."
     problems: list[str] = []
     for a in agents:
         if a.kind is AgentKindDb.RL and settings.ppo_model_dir is None:
@@ -492,24 +550,27 @@ class ExperimentRunner:
         worker writes its final status; another worker given the same id returns at once.
         The lock lives on its own connection, so it is released if the process dies.
         """
-        with self._claim(experiment_id) as claimed:
+        with self.claim(experiment_id) as claimed:
             if not claimed:
                 log.info("experiment_claimed_elsewhere", experiment_id=str(experiment_id))
                 return
             try:
-                self._run(experiment_id, max_days)
+                self.advance(experiment_id, max_days)
             except Exception as exc:
-                log.error("experiment_failed", experiment_id=str(experiment_id), exc_info=exc)
-                with self.sessions() as session:
-                    exp = session.get(Experiment, experiment_id)
-                    if exp is not None:
-                        exp.status = ExperimentStatus.FAILED
-                        reason = f"{type(exc).__name__}: {exc}"[:MAX_ERROR_CHARS]
-                        exp.config = {**exp.config, ERROR: reason}
-                        session.commit()
+                self.fail(experiment_id, exc)
+
+    def fail(self, experiment_id: uuid.UUID, exc: Exception) -> None:
+        log.error("experiment_failed", experiment_id=str(experiment_id), exc_info=exc)
+        with self.sessions() as session:
+            exp = session.get(Experiment, experiment_id)
+            if exp is not None:
+                exp.status = ExperimentStatus.FAILED
+                reason = f"{type(exc).__name__}: {exc}"[:MAX_ERROR_CHARS]
+                exp.config = {**exp.config, ERROR: reason}
+                session.commit()
 
     @contextmanager
-    def _claim(self, experiment_id: uuid.UUID) -> Generator[bool]:
+    def claim(self, experiment_id: uuid.UUID) -> Generator[bool]:
         key = int.from_bytes(experiment_id.bytes[:8], "big", signed=True)
         with self.sessions() as probe:
             bind = probe.get_bind()
@@ -531,7 +592,11 @@ class ExperimentRunner:
             if isinstance(bind, Engine):
                 conn.close()
 
-    def _run(self, experiment_id: uuid.UUID, max_days: int | None) -> None:
+    def advance(self, experiment_id: uuid.UUID, max_days: int | None = None) -> None:
+        """Run every day the market has from the checkpoint on; errors are the caller's
+        (`run` marks the experiment failed, the live runner retries some). A replay ends
+        `completed`; a live experiment stays `running` and is advanced again when the next
+        bar closes."""
         with self.sessions() as session:
             exp = session.get(Experiment, experiment_id)
             if exp is None or exp.status not in ACTIVE:
@@ -541,7 +606,15 @@ class ExperimentRunner:
             if errors:
                 raise UnsupportedExperimentError(errors)
 
-            market, start = experiment_market(exp, self.settings)
+            try:
+                market, start = experiment_market(session, exp, self.settings)
+            except DataUnavailableError:
+                if exp.mode is not ExperimentMode.LIVE:
+                    raise
+                # Live: no bar has closed after the first day yet. Nothing to decide on.
+                exp.status = ExperimentStatus.RUNNING
+                session.commit()
+                return
             regimes = regime_labels(market, self.settings)
             memory = exp.condition in MEMORY_CONDITIONS
             store = MemoryStore(session, self.embedder) if memory else None
@@ -640,6 +713,8 @@ class ExperimentRunner:
                 session.commit()  # the day's rows and the checkpoint, atomically
                 days += 1
 
+            if exp.mode is ExperimentMode.LIVE:
+                return  # open-ended: it ends when someone stops it
             exp.status = ExperimentStatus.COMPLETED
             session.commit()
             log.info("experiment_completed", experiment_id=str(exp.id))

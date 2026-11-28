@@ -7,7 +7,8 @@ Differences from the reference DDL, all deliberate:
 - `studies` + `experiments.study_id`: the condition x seed groups of a comparison.
 - `forum_messages.verified_on`: the day advice was judged, so trust can be replayed per day.
 - `decisions.failures`: why each failed decision attempt failed (NF2).
-- No `prices` table: prices stay in the Parquet snapshots for now.
+- `prices` holds only the closed daily bars of live mode (after the snapshots, F4); replays
+  keep reading the Parquet snapshots.
 - Constraint names follow `NAMING_CONVENTION`, so later migrations can address them.
 """
 
@@ -134,6 +135,31 @@ class AssetRow(Base):
 
     symbol: Mapped[str] = mapped_column(primary_key=True)
     quote: Mapped[str] = mapped_column(server_default="USDT")
+
+
+class PriceRow(Base):
+    """A closed daily bar received in live mode (F4). Never a day of the snapshots' range:
+    `mindex.services.live.store_bars` refuses those, so the sealed test set cannot enter."""
+
+    __tablename__ = "prices"
+    __table_args__ = (
+        CheckConstraint("open > 0 AND high > 0 AND low > 0 AND close > 0", name="positive"),
+        CheckConstraint("volume >= 0", name="volume_nonnegative"),
+        CheckConstraint(
+            "low <= LEAST(open, close) AND high >= GREATEST(open, close)", name="ohlc_order"
+        ),
+        CheckConstraint("fear_greed BETWEEN 0 AND 100", name="fear_greed_range"),
+    )
+
+    asset: Mapped[str] = mapped_column(ForeignKey("assets.symbol"), primary_key=True)
+    day: Mapped[date] = mapped_column(primary_key=True)
+    open: Mapped[Decimal] = mapped_column(Numeric(20, 8))
+    high: Mapped[Decimal] = mapped_column(Numeric(20, 8))
+    low: Mapped[Decimal] = mapped_column(Numeric(20, 8))
+    close: Mapped[Decimal] = mapped_column(Numeric(20, 8))
+    volume: Mapped[Decimal] = mapped_column(Numeric(28, 8))
+    fear_greed: Mapped[int | None] = mapped_column(SmallInteger)
+    funding_rate: Mapped[Decimal | None] = mapped_column(Numeric(12, 8))
 
 
 class Study(Base):

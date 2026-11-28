@@ -38,6 +38,8 @@ class Settings(BaseSettings):
 
     # Experiment runner (F2): prices come from the Parquet snapshot, never the exchange (NF5).
     snapshot_dir: Path = REPO_ROOT / "data" / "snapshots"
+    # Live paper trading (F4): Binance's public market-data stream (no API key, no orders).
+    binance_ws_url: str = "wss://stream.binance.com:9443"
     # Trained artefacts; unset means "not available on this machine" (see services/runner.py).
     ppo_model_dir: Path | None = None  # `mindex train-ppo` output (model.zip + manifest)
     regime_model_path: Path | None = None  # `mindex train-hmm` output; unset: "sideways"
