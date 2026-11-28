@@ -292,6 +292,7 @@ class DecisionOut(ApiModel):
     held_position: bool
     failures: list[FailureKind]  # why each failed attempt failed; [] on a first-try answer
     latency_ms: int
+    trace_id: str | None  # Langfuse trace (NF4); None without tracing or an LLM call
     memories: list[MemoryRef]
     forum_message_ids: list[str]
 

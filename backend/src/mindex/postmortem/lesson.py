@@ -23,6 +23,7 @@ from uuid import UUID
 import structlog
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from mindex import telemetry
 from mindex.agents.llm import ChatClient, LLMUnavailableError, anonymise
 from mindex.config import get_settings
 from mindex.db.models import MemoryRow
@@ -333,19 +334,31 @@ def write_lesson(
     messages = build_messages(cf, code, regime_hint)
     schema = lesson_schema()
     attempts: list[Attempt] = []
-    for _ in range(retries + 1):
-        try:
-            raw = client.complete(messages, schema=schema)
-        except LLMUnavailableError as exc:
-            attempts.append(Attempt(False, False, f"{LLM_UNAVAILABLE}: {exc}"))
-            continue
-        try:
-            draft = LessonDraft.model_validate_json(raw)
-        except ValidationError as exc:
-            attempts.append(Attempt(False, False, f"geçersiz JSON/şema ({exc.error_count()} hata)"))
-            continue
-        reason = check_consistency(draft, cf)
-        attempts.append(Attempt(True, reason is None, reason))
+    for n in range(retries + 1):
+        with telemetry.span(
+            "llm.call", attempt=n + 1, prompt_version=POSTMORTEM_PROMPT_VERSION
+        ) as call:
+            telemetry.record_prompt(call, messages)
+            try:
+                raw = client.complete(messages, schema=schema)
+            except LLMUnavailableError as exc:
+                call.set_attribute(telemetry.OUTCOME, type(exc).__name__)
+                attempts.append(Attempt(False, False, f"{LLM_UNAVAILABLE}: {exc}"))
+                continue
+            call.set_attribute(telemetry.OBSERVATION_OUTPUT, raw)
+            try:
+                draft = LessonDraft.model_validate_json(raw)
+            except ValidationError as exc:
+                call.set_attribute(telemetry.OUTCOME, "invalid_lesson")
+                attempts.append(
+                    Attempt(False, False, f"geçersiz JSON/şema ({exc.error_count()} hata)")
+                )
+                continue
+            reason = check_consistency(draft, cf)
+            call.set_attribute(
+                telemetry.OUTCOME, telemetry.OK if reason is None else "inconsistent"
+            )
+            attempts.append(Attempt(True, reason is None, reason))
         if reason is None:
             return _logged(PostmortemResult(draft, tuple(attempts)), cf)
         messages = [
@@ -398,20 +411,31 @@ def postmortem(
     regime_hint: Regime | None = None,
     max_retries: int | None = None,
     source_trade_id: UUID | None = None,
+    agent: str | None = None,
+    day: int | None = None,
 ) -> tuple[PostmortemResult, MemoryRow | None]:
-    """Write a lesson and store it if it passes the check; a rejected lesson is not stored."""
-    result = write_lesson(
-        client,
-        cf,
-        assets=assets,
-        regime_hint=regime_hint,
-        max_retries=max_retries,
-    )
-    if result.draft is None:
-        return result, None
-    return result, save_lesson(
-        store, experiment_agent_id, cf, result.draft, source_trade_id=source_trade_id
-    )
+    """Write a lesson and store it if it passes the check; a rejected lesson is not stored.
+
+    `agent` (slug) and `day` (the closing day's number in the simulation, never its date) only
+    label the trace: one per post-mortem, holding its attempts and the lesson's embedding call.
+    """
+    with telemetry.span(
+        "llm.postmortem", agent=agent, day=day, prompt_version=POSTMORTEM_PROMPT_VERSION
+    ) as current:
+        result = write_lesson(
+            client,
+            cf,
+            assets=assets,
+            regime_hint=regime_hint,
+            max_retries=max_retries,
+        )
+        current.set_attribute("mindex.attempts", len(result.attempts))
+        current.set_attribute(telemetry.OUTCOME, telemetry.OK if result.accepted else "rejected")
+        if result.draft is None:
+            return result, None
+        return result, save_lesson(
+            store, experiment_agent_id, cf, result.draft, source_trade_id=source_trade_id
+        )
 
 
 def consistency_rate(results: Sequence[PostmortemResult]) -> float | None:

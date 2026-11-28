@@ -5,10 +5,14 @@ from datetime import date, timedelta
 import polars as pl
 import pytest
 from fastapi.testclient import TestClient
+from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from db_support import migrated_engine, transactional_session
+from mindex import telemetry
 from mindex.api.app import create_app
 from mindex.data.snapshot import SCHEMA
 from mindex.db.session import get_session
@@ -73,3 +77,21 @@ def client(db_session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = session_override
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def spans() -> Iterator[InMemorySpanExporter]:
+    """Tracing switched on for one test: finished spans land here instead of Langfuse."""
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    telemetry.set_provider(provider)
+    yield exporter
+    telemetry.set_provider(None)
+
+
+def trace_hex(span: ReadableSpan) -> str:
+    """The span's trace id as `decisions.trace_id` stores it."""
+    context = span.get_span_context()
+    assert context is not None
+    return format(context.trace_id, "032x")
