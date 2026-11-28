@@ -8,7 +8,8 @@
 --   * agents.slug             : API'nin ve BaseAgent.agent_id'nin kullandığı sabit kimlik
 --   * experiments.checkpoint  : simülatör durumu (SimState JSON), koşu kaldığı yerden sürer
 --   * memories.day            : dersin öğrenildiği gün; geri çağırma yalnızca öncekileri döner
---   * prices tablosu henüz yok: fiyatlar Parquet anlık görüntülerinde kalıyor
+--   * prices                  : yalnızca canlı modun kapanan günlük mumları (1 Ekim 2026 ve
+--                               sonrası); replay Parquet anlık görüntülerinden okur
 --   * kısıt adları adlandırma kuralına uyar (ck_<tablo>_<ad>, fk_..., pk_<tablo>)
 --
 -- Görsel karşılığı : docs/05-er-diagram.md (tablolar arası ilişkiler)

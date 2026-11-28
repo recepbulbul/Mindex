@@ -175,7 +175,7 @@ Aşağıdaki maddelerde geçen terimler: UUID rastgele üretilen 128 bitlik kiml
 - **`experiment_agents` köprü tablosu**: aynı ajan farklı deneylerde farklı hafızaya sahip olur; hafıza ve güven deney kapsamındadır, koşullar arası sızıntı olmaz.
 - **`trust_scores.score`** üretilmiş sütundur (`GENERATED ALWAYS AS ... STORED`), formül uygulama koduyla aynıdır (`mindex.domain.trust`).
 - **Hibrit arama**: `memories.embedding` üzerinde HNSW (cosine), `lesson_tsv` üzerinde GIN; sonuçlar Reciprocal Rank Fusion ile birleşir.
-- **`prices`** yalnızca canlı mod ve ekran için önbellektir; deneyler tekrarlanabilirlik için sürümlü Parquet anlık görüntülerinden okur.
+- **`prices`** yalnızca canlı modun kapanmış günlük mumlarını tutar (İP7); replay deneyleri tekrarlanabilirlik için sürümlü Parquet anlık görüntülerinden okur.
 - **`portfolio_snapshots`** gün bazlı checkpoint görevi de görür (NF2).
 
 ---
