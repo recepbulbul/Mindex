@@ -245,6 +245,7 @@ def _decision_out(
         held_position=r.held_position,
         failures=[FailureKind(k) for k in r.failures],
         latency_ms=r.latency_ms or 0,
+        trace_id=r.trace_id,
         memories=refs,
         forum_message_ids=forum_ids,
     )

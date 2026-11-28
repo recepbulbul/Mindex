@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     embedding_base_url: str = "http://localhost:8081/v1"  # second llama-server (--embedding)
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
 
+    # Tracing (NF4): spans are exported only when the host and both keys are set (telemetry.py).
+    langfuse_host: str = ""
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+
     # Experiment runner (F2): prices come from the Parquet snapshot, never the exchange (NF5).
     snapshot_dir: Path = REPO_ROOT / "data" / "snapshots"
     # Trained artefacts; unset means "not available on this machine" (see services/runner.py).

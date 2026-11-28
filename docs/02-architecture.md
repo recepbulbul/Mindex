@@ -129,6 +129,57 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 
 `ArenaSession` bu işin sınırıdır: koşucu aynı arayüzü (bugünün görünümü, ajanın portföyü, emir verme) veritabanı destekli bir oturumla sağladığında araçlar ve yetkilendirme değişmeden kalır.
 
+## Gözlemlenebilirlik (NF4)
+
+Üç parça vardır: structlog logları, OpenTelemetry izleri (*span*) ve izlerin gönderildiği Langfuse. Kod [`backend/src/mindex/telemetry.py`](../backend/src/mindex/telemetry.py) ve [`logging_config.py`](../backend/src/mindex/logging_config.py) içindedir.
+
+**Ne izlenir.** Her LLM çağrısı bir span'dir; span'in süresi çağrının gecikmesidir.
+
+| Span | Nerede açılır | Altındaki span'ler | Sonuç (`mindex.outcome`) |
+|---|---|---|---|
+| `llm.decision` (iz kökü) | `LLMAgent.decide` | deneme başına `llm.call`; hafıza çağrısının `embedding`'i | `ok` · `held` (pozisyon korundu) |
+| `llm.postmortem` (iz kökü) | `postmortem()` | deneme başına `llm.call`; kabul edilen dersin `embedding`'i | `ok` · `rejected` |
+| `llm.call` | karar ve ders denemeleri | — | `ok` · karar için `invalid_json` / `schema_violation` / `portfolio_violation` · ders için `invalid_lesson` / `inconsistent` |
+| `embedding` | `LlamaServerEmbedder.embed` | — | `ok` |
+
+Sunucuya ulaşılamazsa sonuç, hatanın sınıf adıdır (`LLMUnavailableError`, `EmbeddingUnavailableError`). Span'ler şu etiketleri taşır: `mindex.experiment` (deney kimliği; Langfuse'ta oturum olarak da gruplanır), `mindex.agent`, `mindex.day` (simülasyonun gün numarası), `mindex.prompt_version`, `mindex.attempt`, `gen_ai.request.model` ve sunucu döndürdüyse `gen_ai.usage.input_tokens` / `output_tokens`. `llm.call` ayrıca modelin gördüğü prompt'u ve ham yanıtını taşır.
+
+**Anonimlik korunur.** Dışarı çıkan içerik, modelin gördüğünün aynısıdır: varlık kodları (`ASSET_A`...) ve gün numaraları. Yanıt, kodlar gerçek sembole çevrilmeden önce kaydedilir; post-mortem'in günü takvim tarihi olarak değil gün numarası olarak etiketlenir; embedding metinleri hiç gönderilmez. Testler dışa aktarılan span'lerde gerçek sembol ve tarih arar.
+
+**Kapalıyken hiçbir şey yapmaz.** `MINDEX_LANGFUSE_HOST`, `MINDEX_LANGFUSE_PUBLIC_KEY` ve `MINDEX_LANGFUSE_SECRET_KEY` üçü birden dolu değilse OpenTelemetry'nin boş (no-op) sağlayıcısı kullanılır: span kaydedilmez, ağ çağrısı yapılmaz, SDK yüklenmez, uyarı basılmaz. Testler ve CI böyle çalışır. Açıkken span'ler arka planda toplu gönderilir; Langfuse'a ulaşılamazsa izler kaybolur, koşu etkilenmez.
+
+**Karardan ize.** Kararın iz kimliği `decisions.trace_id` sütununa yazılır, API'de `traceId` olarak döner ve ajan sayfasındaki karar ayrıntısında görünür; Langfuse'ta bu kimlikle aranır. İzleme kapalıyken ve LLM çağırmayan ajanlarda (kural, PPO) değer boştur. İz kimliği, satır kimliği ve gecikme gibi rastgeledir ve hiçbir karara girdi olmaz; bu yüzden sürdürülen koşunun kesintisiz koşuyla bit bit aynı olması (NF2, NF5) etkilenmez. Yarıda kalıp geri alınan bir günün izi Langfuse'ta kalır, ama o güne ait karar satırı olmadığı için hiçbir karara bağlı değildir; gün yeniden işlenince yeni bir iz oluşur.
+
+**Loglar.** `MINDEX_ENV=production` iken loglar satır başına bir JSON nesnesidir, diğer ortamlarda okunaklı konsol çıktısıdır. Etkin bir span varken her log satırına `trace_id` ve `span_id` eklenir; böylece `llm_decision` satırı izine bağlanır.
+
+### Langfuse'u açmak (isteğe bağlı)
+
+Langfuse kendi sunucunuzda çalışır ve Mindex'in `docker-compose.yml` dosyasına eklenmemiştir: altı konteyner (web, işçi, PostgreSQL, ClickHouse, Redis, MinIO) ister ve varsayılan `docker compose up -d db` komutunu ağırlaştırmamalıdır.
+
+```bash
+# 1) Langfuse'u resmî compose dosyasıyla ayrı bir klasörde başlatın
+git clone https://github.com/langfuse/langfuse.git
+cd langfuse
+docker compose up -d          # arayüz: http://localhost:3000
+
+# 2) Arayüzde hesap, organizasyon ve proje oluşturun; proje ayarlarından API anahtarı üretin
+
+# 3) Mindex'in .env dosyasına yazın (.env commitlenmez)
+MINDEX_LANGFUSE_HOST=http://localhost:3000
+MINDEX_LANGFUSE_PUBLIC_KEY=pk-lf-...
+MINDEX_LANGFUSE_SECRET_KEY=sk-lf-...
+
+# 4) Mindex'i yeniden başlatın; açılışta "tracing_enabled" log satırı görünür
+cd backend && uv run mindex serve
+```
+
+Dikkat edilecekler:
+
+- Langfuse'un compose dosyası kendi PostgreSQL'ini ve Redis'ini de yayımlayabilir. Mindex'in veritabanı `127.0.0.1:5432`'yi kullandığı için çakışma olursa Langfuse tarafındaki port eşlemesini değiştirin ya da kaldırın; Mindex'inkine dokunmayın.
+- Başlatmadan önce Langfuse compose dosyasındaki `# CHANGEME` işaretli parolaları değiştirin.
+- İzler OTLP/HTTP ile `MINDEX_LANGFUSE_HOST` + `/api/public/otel/v1/traces` adresine, anahtarlar Basic kimlik doğrulamasıyla gönderilir. Bu uç nokta Langfuse 3.22 ve sonrasında vardır.
+- Kapatmak için anahtarları boşaltıp Mindex'i yeniden başlatmak yeterlidir.
+
 ## Temel tasarım kararları (ADR özeti)
 
 ADR (*Architecture Decision Record*, mimari karar kaydı), her önemli tasarım kararını, gerekçesini ve neden başka bir yolun seçilmediğini kısaca yazan nottur. Tablodaki kısaltmalar: HNSW vektör aramasını hızlandıran indeks türü; MSW (*Mock Service Worker*) prototipin gerçek sunucu yokken sahte API ile çalışmasını sağlayan kütüphane; OWASP LLM01, LLM'lere yönelik en yaygın saldırı olan prompt injection (metne gizlenmiş talimatla modeli kandırma).

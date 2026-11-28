@@ -13,6 +13,7 @@ from typing import Any, Protocol, cast
 
 import httpx2
 
+from mindex import telemetry
 from mindex.db.models import EMBEDDING_DIM
 
 TOKEN_RE = re.compile(r"\w+")
@@ -88,14 +89,22 @@ class LlamaServerEmbedder:
         if not texts:
             return []
         body = {"model": self.model, "input": list(texts), "encoding_format": "float"}
-        try:
-            with httpx2.Client(transport=self.transport, timeout=self.timeout) as client:
-                resp = client.post(self.url, json=body)
-                resp.raise_for_status()
-                payload: object = resp.json()
-        except (httpx2.HTTPError, ValueError) as exc:
-            raise EmbeddingUnavailableError(str(exc)) from exc
-        return _parse_embeddings(payload, len(texts))
+        with telemetry.span("embedding", inputs=len(texts)) as current:
+            current.set_attribute(telemetry.OBSERVATION_TYPE, "embedding")
+            current.set_attribute(telemetry.MODEL, self.model)
+            try:
+                with httpx2.Client(transport=self.transport, timeout=self.timeout) as client:
+                    resp = client.post(self.url, json=body)
+                    resp.raise_for_status()
+                    payload: object = resp.json()
+            except (httpx2.HTTPError, ValueError) as exc:
+                raise EmbeddingUnavailableError(str(exc)) from exc
+            vectors = _parse_embeddings(payload, len(texts))
+            current.set_attributes(
+                telemetry.token_usage(cast(dict[str, Any], payload).get("usage"))
+            )
+            current.set_attribute(telemetry.OUTCOME, telemetry.OK)
+            return vectors
 
 
 def _parse_embeddings(payload: object, expected: int) -> list[list[float]]:

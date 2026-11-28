@@ -52,6 +52,7 @@ from mindex.rl.env import TradingEnv
 from mindex.rl.train import PPOHyperparams
 from mindex.sim.engine import Observation, Portfolio, Simulator
 from mindex.sim.market import MarketData, MarketView
+from mindex.telemetry import configure_tracing
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_SNAPSHOT = REPO_ROOT / "data" / "snapshots"
@@ -639,7 +640,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     reconfigure = getattr(sys.stdout, "reconfigure", None)
     if callable(reconfigure):
         reconfigure(encoding="utf-8")  # Windows consoles default to a legacy code page
-    configure_logging(get_settings().log_level, json=False)
+    settings = get_settings()
+    # NF4: JSON lines in production, the readable console elsewhere.
+    configure_logging(settings.log_level, json=settings.env == "production")
+    configure_tracing(settings)
     try:
         if args.command == "fetch-data":
             fetch_data(args.snapshot)

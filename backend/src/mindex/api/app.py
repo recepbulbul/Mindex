@@ -23,6 +23,7 @@ from mindex.api.schemas import ApiErrorBody, ExperimentUpdate, Health
 from mindex.config import get_settings
 from mindex.db.session import get_session, get_sessionmaker
 from mindex.services.runner import ExperimentRunner, InProcessQueue, resume_interrupted
+from mindex.telemetry import configure_tracing
 
 API_PREFIX = "/api"
 
@@ -136,6 +137,7 @@ def create_app(**kwargs: object) -> FastAPI:
 
 @asynccontextmanager
 async def _runner(app: FastAPI) -> AsyncGenerator[None]:
+    configure_tracing(get_settings())  # no-op without the Langfuse keys (NF4)
     sessions = get_sessionmaker()
     jobs = InProcessQueue(ExperimentRunner(sessions, get_settings()))
     app.state.job_queue = jobs
