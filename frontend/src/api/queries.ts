@@ -144,6 +144,18 @@ export const useStartExperiment = () => {
   })
 }
 
+/** Ends a live experiment (final). The answer replaces the cached experiment at once. */
+export const useStopExperiment = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => api.post<Experiment>(`/experiments/${id}/stop`),
+    onSuccess: (exp) => {
+      qc.setQueryData(keys.experiment(exp.id), exp)
+      void qc.invalidateQueries({ queryKey: keys.experiments })
+    },
+  })
+}
+
 // ---------------------------------------------------------------- studies (#54)
 
 export const useStudies = () =>

@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     // Real API in development (VITE_USE_MOCKS=false): same origin, so no CORS is needed.
     server: {
-      proxy: { '/api': { target: env.VITE_API_PROXY ?? 'http://127.0.0.1:8000' } },
+      // `ws`: the live screen's WebSocket (/api/ws/...) goes through the same proxy.
+      proxy: { '/api': { target: env.VITE_API_PROXY ?? 'http://127.0.0.1:8000', ws: true } },
     },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

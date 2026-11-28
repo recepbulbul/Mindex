@@ -188,7 +188,15 @@ export default function NewExperimentPage() {
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Mod" htmlFor="mode">
+            <Field
+              label="Mod"
+              htmlFor="mode"
+              hint={
+                mode === 'live'
+                  ? 'Binance günlük mumları: ajan kapanan günlük mumla karar verir, emir ertesi günün açılışında dolar. Başlangıç 1 Ekim 2026 ya da sonrası olmalı; durdurulana kadar sürer.'
+                  : undefined
+              }
+            >
               <Select
                 id="mode"
                 {...register('mode', {

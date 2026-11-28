@@ -4,14 +4,18 @@ import {
   Play,
   RotateCcw,
   SkipForward,
+  Square,
   TrendingDown,
   TrendingUp,
   Trophy,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { useExperiment, useTimeline } from '@/api/queries'
-import type { Asset } from '@/api/types'
+import { ApiError } from '@/api/client'
+import { useLiveFeed, type LiveFeed } from '@/lib/live-feed'
+import { useExperiment, useStopExperiment, useTimeline } from '@/api/queries'
+import type { Asset, LiveStatus, LiveStream } from '@/api/types'
+import { useAuth } from '@/auth/AuthContext'
 import { CandleChart, type TradeMarker } from '@/components/charts/charts'
 import { RegimeBadge } from '@/components/common'
 import { AgentAvatar, AssetOrb } from '@/components/identity'
@@ -38,6 +42,84 @@ import {
   formatUsd,
 } from '@/lib/utils'
 
+const STREAM_LABELS: Record<LiveStream, string> = {
+  connecting: 'Binance akışına bağlanılıyor',
+  connected: 'Binance akışı bağlı',
+  reconnecting: 'Binance bağlantısı koptu, yeniden bağlanılıyor',
+  degraded: 'Canlı veri yok: 5 dakikadır bağlantı kurulamıyor, yeniden deneniyor',
+}
+
+/** Live mode only: the stream's state, how current the screen is, and the stop control. */
+function LiveStrip({
+  id,
+  feed,
+  fallback,
+}: {
+  id: string
+  feed: LiveFeed
+  fallback: LiveStatus | null
+}) {
+  const { user } = useAuth()
+  const stop = useStopExperiment()
+  const [confirming, setConfirming] = useState(false)
+  // The pushed status is newer than the polled one.
+  const status = feed.status ?? fallback ?? { stream: 'connecting', llmDown: false }
+  const healthy = status.stream === 'connected'
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl px-4 py-2.5 text-xs band">
+      <span
+        role={status.stream === 'degraded' ? 'alert' : 'status'}
+        className={cn('flex items-center gap-1.5', healthy ? 'text-up' : 'text-down')}
+      >
+        <span
+          aria-hidden
+          className={cn('size-1.5 rounded-full', healthy ? 'animate-pulse bg-up' : 'bg-down')}
+        />
+        {STREAM_LABELS[status.stream]}
+      </span>
+      {status.llmDown && (
+        <span role="alert" className="text-down">
+          LLM sunucusuna ulaşılamıyor; son kapanan gün bekliyor, dakikada bir yeniden denenir.
+        </span>
+      )}
+      <span className="text-muted-foreground">
+        {feed.connected
+          ? 'Anlık güncelleme açık'
+          : 'Anlık bağlantı yok; ekran 2 saniyede bir yenileniyor'}
+        {' · '}kararlar kapanan günlük mumla verilir, açık mum yalnızca ekrandadır
+      </span>
+      {user?.role === 'researcher' && (
+        <span className="ml-auto flex items-center gap-2">
+          {stop.isError && (
+            <span role="alert" className="text-down">
+              {stop.error instanceof ApiError ? stop.error.message : 'Deney durdurulamadı.'}
+            </span>
+          )}
+          {confirming ? (
+            <>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={stop.isPending}
+                onClick={() => stop.mutate(id, { onSettled: () => setConfirming(false) })}
+              >
+                Evet, durdur
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+                Vazgeç
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => setConfirming(true)}>
+              <Square /> Canlı deneyi durdur
+            </Button>
+          )}
+        </span>
+      )}
+    </div>
+  )
+}
+
 const SPEEDS = [1, 5, 20] as const
 const BASE_TICK_MS = 600
 const ROW = 46 // leaderboard row height in px; rows slide by this much when ranks change
@@ -49,6 +131,8 @@ export default function LivePage() {
   const status = experiment.data?.status
   const isActive = status === 'queued' || status === 'running'
   const timeline = useTimeline(id, experiment.isSuccess && !isDraft, isActive)
+  const isLive = experiment.data?.mode === 'live' && isActive
+  const feed = useLiveFeed(id, isLive)
 
   // Only the experiment's own assets are valid; the first one is the default.
   const assets = experiment.data?.assets ?? []
@@ -95,12 +179,17 @@ export default function LivePage() {
     return () => clearInterval(timer)
   }, [isPlaying, speed, lastIndex])
 
+  // The bars still open, pushed by the live feed: shown only while the last day is on screen.
+  const tick = isLive && at === lastIndex ? feed.tick : null
   const view = useMemo(() => {
     const t = timeline.data
     if (!t || t.days.length === 0) return null
     const day = t.days[at]!
     // The API sends candles for the experiment's own assets only.
-    const candles = (t.candles[asset] ?? []).slice(0, at + 1)
+    const settled = (t.candles[asset] ?? []).slice(0, at + 1)
+    const open = tick?.candles[asset]
+    const candles = open && open.time > day ? [...settled, open] : settled
+    const liveEquity = new Map(tick?.leaderboard.map((r) => [r.agentId, r.equity]))
     const visibleTrades = t.trades.filter((x) => x.day <= day)
     const markers: TradeMarker[] = visibleTrades
       .filter((x) => x.asset === asset && (agentFilter === 'all' || x.agentId === agentFilter))
@@ -110,13 +199,14 @@ export default function LivePage() {
         label: agentFilter === 'all' ? x.agentId.replace('llm-', '') : '',
       }))
     const runs = t.runs.map((r) => {
-      const eq = r.equity[at]!.equity
+      const eq = liveEquity.get(r.agent.id) ?? r.equity[at]!.equity
       return { agent: r.agent, equity: eq, ret: eq / r.equity[0]!.equity - 1 }
     })
     const ranked = [...runs].sort((a, b) => b.equity - a.equity)
     const tickers = Object.entries(t.candles).map(([a, series]) => {
-      const last = series[at]!.close
-      const prev = series[at - 1]?.close ?? last
+      const now = tick?.candles[a as Asset]
+      const last = now && now.time > day ? now.close : series[at]!.close
+      const prev = now && now.time > day ? series[at]!.close : (series[at - 1]?.close ?? last)
       return { asset: a as Asset, price: last, change: last / prev - 1 }
     })
     return {
@@ -129,13 +219,14 @@ export default function LivePage() {
       leader: ranked[0]!,
       tickers,
       feed: visibleTrades.slice(-10).reverse(),
+      openBar: open && open.time > day ? open.time : null,
       // No candles for the asset (the API sent none): show a dash instead of failing.
       price: candles.at(-1)?.close ?? null,
       change: candles.length
         ? candles.at(-1)!.close / (candles.at(-2)?.close ?? candles.at(-1)!.close) - 1
         : null,
     }
-  }, [timeline.data, at, asset, agentFilter])
+  }, [timeline.data, at, asset, agentFilter, tick])
 
   if (experiment.error) return <ErrorState error={experiment.error} />
   if (isDraft)
@@ -151,21 +242,33 @@ export default function LivePage() {
   if (timeline.error)
     return <ErrorState error={timeline.error} onRetry={() => void timeline.refetch()} />
   // Started, but no day has been simulated: still queued, or it failed before its first day.
+  // A live experiment waits here until the bar after its first day has closed.
   if (timeline.data?.days.length === 0)
     return (
-      <Card>
-        <EmptyState
-          icon={<Clock />}
-          title={status === 'failed' ? 'Deney sonuç üretmeden durdu.' : 'Deney sırada bekliyor.'}
-        >
-          {status === 'failed'
-            ? 'Koşucu ilk günden önce hata verdi; ayrıntı sunucu günlüğünde.'
-            : 'İlk gün işlendiğinde grafik burada belirir.'}{' '}
-          <Link to="/experiments" className="text-primary underline-offset-4 hover:underline">
-            Deneylere dön
-          </Link>
-        </EmptyState>
-      </Card>
+      <>
+        {isLive && <LiveStrip id={id} feed={feed} fallback={experiment.data?.live ?? null} />}
+        <Card className={cn(isLive && 'mt-4')}>
+          <EmptyState
+            icon={<Clock />}
+            title={
+              status === 'failed'
+                ? 'Deney sonuç üretmeden durdu.'
+                : isLive
+                  ? 'Canlı deney ilk günün kapanmasını bekliyor.'
+                  : 'Deney sırada bekliyor.'
+            }
+          >
+            {status === 'failed'
+              ? 'Koşucu ilk günden önce hata verdi; ayrıntı sunucu günlüğünde.'
+              : isLive
+                ? 'Karar, başlangıç gününün mumu kapanınca verilir; emir ertesi günün açılışında dolar ve o mum da kapanınca (00:00 UTC) ilk gün burada belirir.'
+                : 'İlk gün işlendiğinde grafik burada belirir.'}{' '}
+            <Link to="/experiments" className="text-primary underline-offset-4 hover:underline">
+              Deneylere dön
+            </Link>
+          </EmptyState>
+        </Card>
+      </>
     )
   if (!view || !experiment.data) return <Skeleton className="h-[480px]" />
 
@@ -223,7 +326,10 @@ export default function LivePage() {
             <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
               <div className="flex items-center gap-3">
                 <div>
-                  <p className="text-xs text-muted-foreground">{asset}/USDT · günlük</p>
+                  <p className="text-xs text-muted-foreground">
+                    {asset}/USDT · günlük
+                    {view.openBar && ` · açık mum ${formatShortDate(view.openBar)}`}
+                  </p>
                   <div className="flex items-baseline gap-2.5">
                     <span className="text-silver text-4xl leading-tight font-medium num tracking-tight">
                       {view.price === null ? '—' : formatPrice(view.price)}
@@ -265,6 +371,8 @@ export default function LivePage() {
                 </Select>
               </label>
             </div>
+
+            {isLive && <LiveStrip id={id} feed={feed} fallback={exp.live ?? null} />}
 
             <div className="-mx-1 pt-2">
               <CandleChart

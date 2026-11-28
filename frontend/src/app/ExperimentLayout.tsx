@@ -6,6 +6,7 @@ import { useExperiment, useRefreshWhenFinished } from '@/api/queries'
 import { CONDITION_LABELS } from '@/api/types'
 import { StatusBadge } from '@/components/common'
 import { Skeleton } from '@/components/ui/primitives'
+import { USING_MOCKS } from '@/lib/env'
 import { cn } from '@/lib/utils'
 
 const TABS = [
@@ -54,7 +55,8 @@ export function ExperimentLayout() {
           <div className="flex items-center gap-2 print:hidden">
             {data?.mode === 'live' && data.status === 'running' && (
               <span className="inline-flex items-center gap-1.5 text-xs text-up">
-                <Radio className="size-3.5 animate-pulse" /> Binance akışı (sahte)
+                <Radio className="size-3.5 animate-pulse" /> Binance akışı
+                {USING_MOCKS && ' (sahte)'}
               </span>
             )}
             {data && <StatusBadge status={data.status} />}
