@@ -108,6 +108,8 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 
 **Oturum (`ArenaSession`):** `mindex mcp serve` seçilen dönemin bellekteki bir tekrarını (replay) açar; her ajanın 10 000 USDT ile başlayan ayrı bir portföyü vardır. Oturum sıra tabanlıdır: gün, oturumdaki **bütün** ajanlar o günün emrini verince ilerler; aynı gün yeniden verilen emir öncekinin yerine geçer. Oturum bir deney değildir: veritabanına yazmaz, sunucu yeniden başlayınca sıfırlanır.
 
+**Emir vermeyen ajan:** Varsayılan olarak herkes beklenir; tek bir sessiz ajan oturumu diğerleri için durdurur. `mindex mcp serve --idle-timeout <saniye>` ile süre sınırı açılır: günün **ilk** emrinden bu kadar saniye sonra emir vermemiş ajanlar o gün pozisyonunu korur (yerel ajanın "hold" kararıyla aynı) ve gün ilerler. Arka planda zamanlayıcı yoktur: süre, bir sonraki araç çağrısında (`get_market_data`, `get_portfolio`, `place_order`) denetlenir, yani bekleyen ajanın yoklaması günü ilerletir. Hiç emir verilmemiş bir gün zaman aşımına uğramaz (kullanılmayan oturum kendi kendine ilerlemez). Geç kalan emir yeni güne yazılır; `place_order` yanıtındaki `day` hangi güne yazıldığını gösterir.
+
 **Look-ahead:** Araçlar piyasayı yalnızca `MarketView` (bugünün kapanışına kadar) üzerinden okur; gelecekteki günleri değiştirmenin bugünkü yanıtı değiştirmediği testle kanıtlıdır. Yanıtlar LLM ajanlarının prompt'undaki biçimdedir: varlıklar `ASSET_A`…, tarih yerine gün numarası, fiyat düzeyi yerine getiriler (portföyde adet verilmez; adet + ağırlık fiyat düzeyini ele verirdi). `--split test` mühür nedeniyle reddedilir.
 
 **Yetkilendirme (NF3):**
@@ -116,7 +118,8 @@ Dış ajan, MCP istemcisini `http://127.0.0.1:8765/mcp` adresine `Authorization:
 - Token'sız, bozuk, süresi dolmuş ya da oturumda olmayan bir ajana ait token'lı istek HTTP 401 alır.
 - Araçların hangi portföye dokunacağını yalnızca token belirler. `get_portfolio` ve `place_order`'daki isteğe bağlı `agent_id` başka bir ajanı gösterirse çağrı reddedilir ("Yetkisiz (403)"; MCP'de araç hataları HTTP durum kodu değil `isError` sonucu olarak döner) ve hiçbir portföy değişmez.
 - Token iptali yoktur: sızan token süresi dolana kadar geçerlidir; hepsini birden iptal etmek için `MINDEX_JWT_SECRET` değiştirilir. Token'lar veritabanında saklanmaz.
-- Sunucu varsayılan olarak yalnızca `127.0.0.1`'i dinler (SDK burada DNS rebinding korumasını açar). Geliştirme anahtarıyla (`change-me`) dışarıya açılmayı reddeder; dışarıya açılacaksa TLS sağlayan Caddy'nin arkasında çalıştırılmalıdır. Hız sınırlama henüz yoktur (NF3, #18).
+- Sunucu varsayılan olarak yalnızca `127.0.0.1`'i dinler (SDK burada DNS rebinding korumasını açar). Geliştirme anahtarıyla (`change-me`) dışarıya açılmayı reddeder; dışarıya açılacaksa TLS sağlayan Caddy'nin arkasında çalıştırılmalıdır.
+- Hız sınırı: ajan başına dakikada `MINDEX_MCP_REQUESTS_PER_MINUTE` (varsayılan 120) HTTP isteği; aşan istek MCP SDK'sına ulaşmadan HTTP 429 ve `Retry-After` alır. Anahtar token'ın adlandırdığı ajandır (aynı ajanın iki token'ı aynı bütçeyi paylaşır); geçerli token'ı olmayan istekler istemci adresine göre sayılır, böylece token denemek de sınırlıdır. Sayaçlar süreç belleğindedir (ADR-9).
 - `rationale` dış ajandan gelen güvenilmeyen metindir; şu an hiçbir prompt'a girmez.
 
 **Henüz yapılmayan: deney koşucusuna katılım.** MCP misafir ajanı kayıtlı bir deneyde (`mcp-guest`) hâlâ koşturulmaz; başlatma 422 verir. Neden: koşucu bir günü tek veritabanı işleminde, beklemeden işler ve yeniden başlatmada aynı sonucu bit bit üretir; dış ajanın emrini beklemek bu döngüye "gün başına bekleme" durumu ekler. Seçenekler:
@@ -191,6 +194,16 @@ ADR (*Architecture Decision Record*, mimari karar kaydı), her önemli tasarım 
 | ADR-6 | Forum mesajları güvenilmeyen veri | OWASP LLM01 prompt injection | — |
 | ADR-7 | Kimlik: Argon2id parola özeti + kısa ömürlü JWT (HS256, algoritma sabit); İP8'e kadar `Authorization: Bearer` başlığı ve `sessionStorage` | Geliştirmede arayüz ile API ayrı origin'de; cookie için CORS + CSRF önlemi gerekirdi. `sessionStorage` sekme kapanınca silinir. İP8'de Caddy ikisini aynı origin'den sunduğunda httpOnly cookie'ye geçilir | Şimdiden httpOnly cookie — CSRF ve CORS yükü; `localStorage` — XSS'te kalıcı token |
 | ADR-8 | MCP yetkisi: ajan başına imzalı JWT (`aud` = `mindex-mcp`); kimlik yalnızca token'dan, araç girdisinden değil | Şema değişikliği gerektirmez; kullanıcı token'larıyla karışmaz; başka portföye erişim yapısal olarak kapalı | Veritabanında özetlenmiş API anahtarı — iptal edilebilir ama tablo + migration ister (koşucu entegrasyonuyla birlikte) |
+| ADR-9 | Hız sınırlama süreç belleğinde, kayan pencereyle (`mindex.api.ratelimit`): giriş hesap ve istemci başına, kayıt istemci başına, MCP ajan başına | Bugün tek API süreci ve tek MCP süreci var; yeni bağımlılık ve Redis gidiş-dönüşü gerektirmez; saat enjekte edildiği için testler beklemeden çalışır | Redis'te sayaç — birden çok API süreci çalıştırıldığında gerekir (sayaçlar süreç başına olur, yeniden başlatmada sıfırlanır); Caddy'de sınırlama — hesap başına sayamaz |
+
+## Kimlik doğrulama ve HTTP güvenliği (NF3)
+
+Neyin zorlandığı ve bilinen sınırlar [SECURITY.md](../SECURITY.md)'de madde madde durur; burada tasarım notları vardır.
+
+- **Kaba kuvvet:** `POST /api/auth/login` iki anahtarla sayılır: e-posta (varsayılan 5 başarısız deneme / 5 dk) ve istemci adresi (20 deneme / 5 dk; tek adresten çok hesaba parola denemeyi keser). `POST /api/auth/register` istemci adresi başına 5 / 5 dk'dır. Aşan istek `429` + `Retry-After` (saniye) alır; gövde diğer hatalarla aynı zarftadır (`{detail}`), arayüz mesajı giriş formunda gösterir. Sayım parolaya bakılmadan önce ve kayıtlı olmayan e-postalar için de yapılır: 429 hesabın var olup olmadığını söylemez. Başarılı giriş hesabın sayacını sıfırlar, adresinkini sıfırlamaz. Reddedilen istek sayılmaz, pencere kayar.
+- **İstemci adresi:** API yalnızca bağlantının karşı ucunu (`request.client`) okur, `X-Forwarded-For` başlığını kendisi ayrıştırmaz (istemci bunu uydurabilir). Caddy'nin arkasında uvicorn bu adresi yalnızca güvendiği vekillerden gelen başlıkla değiştirir; İP8'de Caddy ayrı bir konteynerde çalışacağı için `FORWARDED_ALLOW_IPS` Caddy'nin adresine ayarlanmalıdır, yoksa bütün kullanıcılar tek adres (Caddy) sayılır ve istemci sınırı herkesi birlikte keser.
+- **Başlıklar:** API her yanıta `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` ekler; `/api/auth/*` yanıtları (token taşır) `Cache-Control: no-store` alır. HSTS ve arayüzün `Content-Security-Policy` başlığı TLS'i sonlandıran ve statik dosyaları sunan Caddy'nin işidir (İP8).
+- **CORS:** Bilerek yoktur. Arayüz ve API aynı origin'den sunulur (geliştirmede Vite vekili, dağıtımda Caddy), kimlik `Authorization` başlığındadır (cookie yok, dolayısıyla CSRF yüzeyi yok); API hiçbir `Access-Control-Allow-*` başlığı göndermediği için tarayıcılar başka sitelerin yanıtı okumasını engeller (testli).
 
 ---
 

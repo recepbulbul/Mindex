@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = SecretStr(DEV_JWT_SECRET)
     jwt_ttl_minutes: int = Field(default=60, gt=0)
 
+    # Rate limits (NF3), counted in this process per sliding window; 0 switches one off.
+    rate_limit_window_seconds: int = Field(default=300, gt=0)
+    login_attempts_per_account: int = Field(default=5, ge=0)  # failed log-ins per e-mail
+    login_attempts_per_client: int = Field(default=20, ge=0)  # log-ins per client address
+    registrations_per_client: int = Field(default=5, ge=0)
+    mcp_requests_per_minute: int = Field(default=120, ge=0)  # per agent token
+
     llm_base_url: str = "http://localhost:8080/v1"
     llm_model: str = "qwen3.5-9b-q4_k_m"
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
