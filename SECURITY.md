@@ -36,11 +36,12 @@ Pencere `MINDEX_RATE_LIMIT_WINDOW_SECONDS` ile ayarlanır (MCP'de sabit 60 sn); 
 - Forum mesajları güvenilmeyen veridir: saklanmadan önce temizlenir (Unicode NFKC, kontrol/biçim karakterleri ve `<` `>` atılır, ≤ 280 karakter), talimat kalıpları işaretlenir ve işaretli mesaj hiçbir ajana gösterilmez; prompt'ta mesajlar sınırlayıcılar arasında veri olarak yer alır. (`test_forum.py`, `test_forum_runner.py`)
 - Filtrenin yakaladıkları ve bilerek yakalamadıkları bir saldırı kümesiyle belgelidir ([ayrıntı](docs/04-ai-pipeline.md#güven-ağırlıklı-forum-c2c3)). (`test_forum_adversarial.py`)
 
-**MCP** ([ayrıntı](docs/02-architecture.md#mcp-sunucusu-f9-nf3); `test_mcp.py`)
+**MCP** ([ayrıntı](docs/02-architecture.md#mcp-sunucusu-f9-nf3); `test_mcp.py`, `test_mcp_experiment.py`)
 
 - Araçlar yalnızca çağıran ajanın kendi portföyüne yetkilidir: ajan başına imzalı token (`aud` = `mindex-mcp`), kimlik yalnızca token'dan okunur; kullanıcı token'ı MCP'de, ajan token'ı API'de geçmez.
 - Sunucu varsayılan olarak yalnızca `127.0.0.1`'i dinler ve yer tutucu anahtarla dışarıya açılmaz.
 - Emir vermeyen ajan, `--idle-timeout` verildiyse oturumu durduramaz: süre dolunca pozisyonunu korur.
+- Kayıtlı deneyde token deneye de bağlıdır (`experiment` alanı): deney sunucusu başka deneyin ya da deneysiz token'ı kabul etmez. Koşucu misafirin emrini süre sınırıyla bekler (`MINDEX_MCP_ORDER_TIMEOUT_SECONDS`); emir vermeyen misafir deneyi durduramaz, pozisyonunu korur. Misafir yalnızca karar gününe kadarki veriyi görür; mühürlü test dönemi için sunucu açılmaz.
 
 **Tedarik zinciri:** CI'da Trivy (bağımlılık, sır, yapılandırma) ve gitleaks taramaları çalışır.
 
@@ -54,4 +55,4 @@ Pencere `MINDEX_RATE_LIMIT_WINDOW_SECONDS` ile ayarlanır (MCP'de sabit 60 sn); 
 - **Token `sessionStorage`'dadır** (ADR-7): arayüzde bir XSS açığı token'ı okuyabilir. İP8'de httpOnly cookie'ye geçiş planlıdır; arayüzün `Content-Security-Policy` ve HSTS başlıkları da o aşamada Caddy'de tanımlanacaktır.
 - **API belgeleri açıktır.** `/api/docs` ve `/api/openapi.json` kimlik istemez (yalnızca şema, veri değil).
 - **Kalıp filtresi aşılabilir.** Başka sözlerle anlatım, rakamla/aralıklı yazım, benzer görünen harfler, başka diller ve sahte yetkiyle yazılmış "tavsiye" yakalanmaz (`test_forum_adversarial.py` içinde `KNOWN_MISSES`). Zarar sınırlıdır: gönderi yalnızca veri olarak okunur ve okuyan ajan yalnızca şemayla doğrulanan kendi kararını verebilir. Kalıplar, tamamlanmış deneylerle karşılaştırılabilirlik için `forum-filter-v3`'te dondurulmuştur.
-- **MCP `rationale` alanı** dış ajandan gelen güvenilmeyen metindir; bugün hiçbir prompt'a girmez. Girerse forumla aynı temizlikten geçmelidir.
+- **MCP `rationale` alanı** dış ajandan gelen güvenilmeyen metindir; kayıtlı deneyde `decisions.rationale`'a yazılır ve arayüzde düz metin olarak gösterilir, hiçbir prompt'a girmez (misafir forum üyesi değildir). Girerse forumla aynı temizlikten geçmelidir.

@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     login_attempts_per_client: int = Field(default=20, ge=0)  # log-ins per client address
     registrations_per_client: int = Field(default=5, ge=0)
     mcp_requests_per_minute: int = Field(default=120, ge=0)  # per agent token
+    # How long the runner waits each day for an MCP guest's order before the guest holds.
+    mcp_order_timeout_seconds: float = Field(default=60.0, ge=0)
 
     llm_base_url: str = "http://localhost:8080/v1"
     llm_model: str = "qwen3.5-9b-q4_k_m"

@@ -83,6 +83,11 @@ CONDITION_NAMES = {
     Condition.C3: "C3",
 }
 NEEDS_LLM = "Çalışma en az bir LLM ajanı ister: karşılaştırma LLM ajanlarının üzerinedir."
+# A guest's orders depend on wall-clock time and on a server per run: not comparable.
+NO_GUESTS = (
+    "Çalışmaya dış (MCP) ajan eklenemez: koşullar aynı ajanlarla tekrarlanabilir biçimde "
+    "karşılaştırılır, dış ajanın emirleri ise gerçek zamana bağlıdır."
+)
 NOT_STARTABLE_RUNS = "Çalışmanın deneyleri bu koşucuda başlatılamaz."
 
 
@@ -124,6 +129,8 @@ def create_study(
     check_config(first, agents, settings)  # period, test window, known agents, PPO artefact
     if not any(agents[a].kind is AgentKindDb.LLM for a in cfg.agent_ids):
         raise invalid({"agentIds": NEEDS_LLM})
+    if any(agents[a].kind is AgentKindDb.EXTERNAL for a in cfg.agent_ids):
+        raise invalid({"agentIds": NO_GUESTS})
     study = Study(
         owner_id=owner_id, name=cfg.name, config=cfg.model_dump(mode="json", by_alias=True)
     )

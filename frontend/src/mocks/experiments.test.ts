@@ -244,10 +244,9 @@ describe('mock start mirrors the backend runner', () => {
     },
   )
 
-  it('refuses MCP guests and buy-hold-btc without BTC', async () => {
+  it('refuses buy-hold-btc without BTC and starts MCP guests', async () => {
     signIn('researcher')
     const refusals: [Partial<ExperimentCreate>, string, RegExp][] = [
-      [{ condition: 'C0', agentIds: ['mcp-guest', 'ma-cross'] }, 'agentIds', /MCP/],
       [
         { condition: 'C0', assets: ['ETH'], agentIds: ['buy-hold-btc', 'ma-cross'] },
         'agentIds',
@@ -261,6 +260,10 @@ describe('mock start mirrors the backend runner', () => {
         fields: { [field]: expect.stringMatching(reason) as string },
       })
     }
+    const guest = await create({ ...CONFIG, condition: 'C0', agentIds: ['mcp-guest', 'ma-cross'] })
+    await expect(api.post(`/experiments/${guest.id}/start`)).resolves.toMatchObject({
+      status: 'queued',
+    })
   })
 
   it('answers queued, restarts failed runs clearing their error, refuses paused', async () => {

@@ -7,9 +7,13 @@ number instead of a date, returns instead of price levels (docs/04-ai-pipeline.m
 Authorisation (NF3): every request needs an agent token (`mindex.mcp.auth`); the caller is
 the agent that token names. A call that names another agent's portfolio is refused.
 `http_app` adds the request limit per agent token.
+
+The same tools serve two kinds of session: the in-memory `ArenaSession` and the seat of a
+guest in a recorded experiment (`ExperimentSession`, whose clock is the experiment runner).
 """
 
 import math
+import uuid
 from typing import Any
 
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -26,13 +30,22 @@ from mindex.api.security import InvalidTokenError
 from mindex.config import Settings
 from mindex.domain.decision import Decision
 from mindex.mcp.auth import AgentTokenVerifier, decode_agent_token
+from mindex.mcp.experiment import ExperimentSession
 from mindex.mcp.session import ArenaSession, SessionFinishedError
 
 INSTRUCTIONS = (
     "Mindex arenası. Her gün: get_market_data ile günü oku, get_portfolio ile portföyüne bak, "
     "place_order ile hedef ağırlıklarını ver. Emir bir sonraki günün açılışında gerçekleşir; "
-    "oturumdaki bütün ajanlar emir verince gün ilerler."
 )
+ARENA_CLOCK = "oturumdaki bütün ajanlar emir verince gün ilerler."
+EXPERIMENT_CLOCK = (
+    "günü deney koşucusu ilerletir: get_market_data'daki `day` değişince yeni günün emrini ver. "
+    "Koşucu bir günün emrini sınırlı süre bekler; emir gelmezse o gün pozisyonun korunur."
+)
+
+
+def experiment_of(session: ArenaSession | ExperimentSession) -> uuid.UUID | None:
+    return session.experiment_id if isinstance(session, ExperimentSession) else None
 
 
 class OrderLine(BaseModel):
@@ -50,12 +63,15 @@ def caller_of(agent_id: str | None) -> str:
     return token.client_id
 
 
-def build_server(session: ArenaSession, settings: Settings, *, url: str) -> MCPServer:
+def build_server(
+    session: ArenaSession | ExperimentSession, settings: Settings, *, url: str
+) -> MCPServer:
     """`url` is the server's public base URL (announced in the 401 challenge)."""
+    experiment_id = experiment_of(session)
     server = MCPServer(
         "mindex",
-        instructions=INSTRUCTIONS,
-        token_verifier=AgentTokenVerifier(settings, session.agent_ids),
+        instructions=INSTRUCTIONS + (ARENA_CLOCK if experiment_id is None else EXPERIMENT_CLOCK),
+        token_verifier=AgentTokenVerifier(settings, session.agent_ids, experiment_id),
         # Tokens come from `mindex mcp token`, there is no OAuth flow; the SDK still wants
         # an issuer to name.
         auth=AuthSettings(issuer_url=AnyHttpUrl(url), resource_server_url=None),
@@ -154,11 +170,17 @@ class AgentRateLimit:
     guessing tokens is limited too."""
 
     def __init__(
-        self, app: ASGIApp, settings: Settings, agent_ids: frozenset[str], limiter: RateLimiter
+        self,
+        app: ASGIApp,
+        settings: Settings,
+        agent_ids: frozenset[str],
+        limiter: RateLimiter,
+        experiment_id: uuid.UUID | None = None,
     ) -> None:
         self.app = app
         self._settings = settings
         self._agent_ids = agent_ids
+        self._experiment_id = experiment_id
         self._limiter = limiter
 
     def _key(self, scope: Scope) -> str:
@@ -166,7 +188,7 @@ class AgentRateLimit:
         scheme, _, token = headers.get(b"authorization", b"").decode("latin-1").partition(" ")
         if scheme.lower() == "bearer":
             try:
-                agent_id, _ = decode_agent_token(self._settings, token)
+                agent_id, _ = decode_agent_token(self._settings, token, self._experiment_id)
             except InvalidTokenError:
                 pass
             else:
@@ -192,7 +214,7 @@ class AgentRateLimit:
 
 
 def http_app(
-    session: ArenaSession,
+    session: ArenaSession | ExperimentSession,
     settings: Settings,
     *,
     host: str,
@@ -204,5 +226,9 @@ def http_app(
     app = server.streamable_http_app(json_response=True, stateless_http=True, host=host)
     # `is None`, not `or`: a limiter with no hits yet has length 0 and is falsy.
     return AgentRateLimit(
-        app, settings, session.agent_ids, RateLimiter() if limiter is None else limiter
+        app,
+        settings,
+        session.agent_ids,
+        RateLimiter() if limiter is None else limiter,
+        experiment_of(session),
     )

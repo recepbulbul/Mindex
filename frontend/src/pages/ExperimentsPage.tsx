@@ -1,10 +1,11 @@
-import { Download, FlaskConical, Play, Plus } from 'lucide-react'
-import { lazy, Suspense, useMemo } from 'react'
+import { Download, FlaskConical, Play, Plus, Upload } from 'lucide-react'
+import { lazy, Suspense, useMemo, useRef } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError } from '@/api/client'
 import {
   useAgents,
   useExperiments,
+  useImportExperiment,
   useReport,
   useRefreshWhenFinished,
   useStartExperiment,
@@ -57,10 +58,21 @@ const matches = (f: Filter, e: Experiment) =>
 const startFailure = (err: Error) =>
   [err.message, ...(err instanceof ApiError ? Object.values(err.fields) : [])].join(' ')
 
+/** A refused YAML import: the API's detail, then each offending field with its reason. */
+const importFailure = (err: Error) =>
+  [
+    err.message,
+    ...(err instanceof ApiError
+      ? Object.entries(err.fields).map(([field, reason]) => `${field}: ${reason}`)
+      : []),
+  ].join(' ')
+
 export function ExperimentsPage() {
   const { user } = useAuth()
   const { data, isPending, error, refetch } = useExperiments()
   const start = useStartExperiment()
+  const importYaml = useImportExperiment()
+  const fileInput = useRef<HTMLInputElement>(null)
   const isResearcher = user?.role === 'researcher'
   const [filter, setFilter] = useSearchParam('status', FILTER_KEYS, 'all')
 
@@ -78,12 +90,45 @@ export function ExperimentsPage() {
         subtitle="Geçmiş veriyle yeniden oynatma ve canlı kâğıt üzerinde işlem deneyleri. Bir deneyi açarak ajanların yarışını canlı izleyin."
         actions={
           isResearcher && (
-            <Link to="/experiments/new" className={buttonVariants()}>
-              <Plus /> Yeni deney
-            </Link>
+            <>
+              <input
+                ref={fileInput}
+                type="file"
+                accept=".yaml,.yml"
+                aria-label="Deney YAML dosyası"
+                className="sr-only"
+                tabIndex={-1}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = '' // the same file can be chosen again after a fix
+                  if (file) importYaml.mutate(await file.text())
+                }}
+              />
+              <Button
+                variant="outline"
+                disabled={importYaml.isPending}
+                onClick={() => fileInput.current?.click()}
+              >
+                <Upload /> YAML'dan yükle
+              </Button>
+              <Link to="/experiments/new" className={buttonVariants()}>
+                <Plus /> Yeni deney
+              </Link>
+            </>
           )
         }
       />
+      {importYaml.isError && (
+        // The API's own Turkish reasons (422 with the offending fields, 413 too large).
+        <p role="alert" className="mb-6 text-sm text-down">
+          YAML yüklenemedi: {importFailure(importYaml.error)}
+        </p>
+      )}
+      {importYaml.isSuccess && (
+        <p role="status" className="mb-6 text-sm text-muted-foreground">
+          “{importYaml.data.name}” YAML'dan taslak olarak eklendi.
+        </p>
+      )}
 
       {isPending ? (
         <div className="space-y-4">
