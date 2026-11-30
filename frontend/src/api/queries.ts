@@ -136,6 +136,15 @@ export const useCreateExperiment = () => {
   })
 }
 
+/** Creates a draft from an exported YAML configuration (POST /experiments/import). */
+export const useImportExperiment = () => {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (yaml: string) => api.postYaml<Experiment>('/experiments/import', yaml),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.experiments }),
+  })
+}
+
 export const useStartExperiment = () => {
   const qc = useQueryClient()
   return useMutation({

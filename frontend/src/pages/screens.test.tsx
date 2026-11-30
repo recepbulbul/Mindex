@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
+import { api } from '@/api/client'
 import { AGENTS, seedExperiments } from '@/mocks/fixtures'
 import { renderApp, signIn } from '@/test/render'
 import { server } from '@/test/setup'
@@ -112,6 +113,53 @@ describe('experiment setup (F2)', () => {
     await user.type(end, '2026-05-01')
     expect(await screen.findByText(/test penceresiyle/)).toBeInTheDocument()
   })
+
+  it('creates a draft from an uploaded YAML file', async () => {
+    signIn('researcher')
+    const exported = await api.text('/experiments/exp-val-c1/export.yaml')
+    const yaml = exported.replace(/^name: .*$/m, 'name: YAML ile gelen deney')
+    const { user } = renderApp('/experiments')
+    await screen.findByRole('button', { name: /YAML'dan yükle/ })
+
+    await user.upload(
+      screen.getByLabelText('Deney YAML dosyası'),
+      new File([yaml], 'deney.yaml', { type: 'application/yaml' }),
+    )
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      "“YAML ile gelen deney” YAML'dan taslak olarak eklendi.",
+    )
+    const row = (
+      await screen.findByRole('heading', { level: 3, name: 'YAML ile gelen deney' })
+    ).closest('li')!
+    expect(within(row).getByText('Taslak')).toBeInTheDocument()
+  })
+
+  it('shows the API’s validation errors for a YAML file it refuses', async () => {
+    signIn('researcher')
+    const { user } = renderApp('/experiments')
+    const input = await screen.findByLabelText('Deney YAML dosyası')
+
+    // Not an experiment configuration at all: the mock answers like the backend's parser.
+    await user.upload(input, new File(['name: x\nunknown: 1\n'], 'bozuk.yaml'))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'YAML yüklenemedi: YAML okunamadı. body: Geçerli bir deney YAML dosyası olmalı.',
+    )
+
+    // A well-formed file with a refused value: the 422 names the field (key and reason).
+    const exported = await api.text('/experiments/exp-val-c1/export.yaml')
+    await user.upload(input, new File([exported.replace(/^name: .*$/m, 'name: ab')], 'kisa.yaml'))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/ name: /))
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('offers the YAML upload to researchers only', async () => {
+    signIn('viewer')
+    renderApp('/experiments')
+    await screen.findByRole('heading', { level: 2, name: 'Tüm deneyler' })
+    expect(screen.queryByRole('button', { name: /YAML'dan yükle/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Deney YAML dosyası')).not.toBeInTheDocument()
+  })
 })
 
 describe('live screen (F5)', () => {
@@ -149,6 +197,51 @@ describe('live screen (F5)', () => {
     await user.click(screen.getByRole('button', { name: 'Oynat' }))
     await waitFor(() => expect(slider).toHaveValue('182'))
     expect(screen.getByRole('button', { name: 'Oynat' })).toBeDisabled()
+  })
+
+  it('offers 1× to 50× and ticks at the chosen speed (F3)', async () => {
+    const setInterval = vi.spyOn(globalThis, 'setInterval')
+    signIn('viewer')
+    const { user } = renderApp('/experiments/exp-test-c3/live')
+    const speeds = within(await screen.findByRole('radiogroup', { name: 'Oynatma hızı' }))
+    expect(speeds.getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      '1×',
+      '5×',
+      '20×',
+      '50×',
+    ])
+    expect(speeds.getByRole('radio', { name: '5×' })).toBeChecked()
+
+    // One simulated day takes 600 ms at 1×, so 12 ms at 50×.
+    const tickDelays = () => setInterval.mock.calls.map(([, ms]) => ms)
+    await user.click(speeds.getByRole('radio', { name: '50×' }))
+    expect(speeds.getByRole('radio', { name: '50×' })).toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'Oynat' }))
+    await waitFor(() => expect(tickDelays()).toContain(12))
+    // Changing the speed while playing re-times the playback.
+    await user.click(speeds.getByRole('radio', { name: '1×' }))
+    await waitFor(() => expect(tickDelays()).toContain(600))
+    setInterval.mockRestore()
+  })
+
+  it('pauses on the day on screen and resumes from it (F3)', async () => {
+    signIn('viewer')
+    const { user } = renderApp('/experiments/exp-test-c3/live')
+    const slider = await screen.findByLabelText<HTMLInputElement>('Simülasyon günü')
+    const day = () => Number(slider.value)
+    await user.click(screen.getByRole('radio', { name: '50×' }))
+
+    await user.click(screen.getByRole('button', { name: 'Oynat' }))
+    await waitFor(() => expect(day()).toBeGreaterThan(30))
+    await user.click(screen.getByRole('button', { name: 'Duraklat' }))
+    const paused = day()
+    expect(screen.getByRole('button', { name: 'Oynat' })).toBeEnabled()
+    await new Promise((r) => setTimeout(r, 100)) // eight ticks' worth at 50×
+    expect(day()).toBe(paused)
+
+    await user.click(screen.getByRole('button', { name: 'Oynat' }))
+    await waitFor(() => expect(day()).toBeGreaterThan(paused))
+    expect(screen.getByRole('button', { name: 'Duraklat' })).toBeInTheDocument()
   })
 
   it('explains that a draft has not started', async () => {
@@ -257,5 +350,17 @@ describe('report (F8)', () => {
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Başarısız deneme' })).toBeInTheDocument()
+  })
+
+  it('opens the browser’s print dialog for the PDF, and says so', async () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    signIn('viewer')
+    const { user } = renderApp('/experiments/exp-test-c3/report')
+    const button = await screen.findByRole('button', { name: 'Yazdır / PDF kaydet' })
+    expect(button).toHaveAttribute('title', expect.stringMatching(/yazdırma penceresini açar/))
+    expect(print).not.toHaveBeenCalled()
+    await user.click(button)
+    expect(print).toHaveBeenCalledTimes(1)
+    print.mockRestore()
   })
 })
