@@ -16,11 +16,12 @@ from collections import defaultdict
 from datetime import date
 from typing import Annotated, cast
 
-from fastapi import APIRouter, HTTPException, Query, status
+import structlog
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import select
 
 from mindex.agents.rule import BuyAndHoldAgent
-from mindex.api.deps import CurrentUser, SessionDep, SettingsDep
+from mindex.api.deps import CurrentUser, EmbedderDep, SessionDep, SettingsDep
 from mindex.api.routers.experiments import NOT_FOUND, get_experiment_row
 from mindex.api.schemas import (
     AgentDetailOut,
@@ -65,6 +66,7 @@ from mindex.domain.metrics import herd_correlation
 from mindex.domain.regime import Regime
 from mindex.domain.trust import BetaTrust
 from mindex.evaluation.report import BENCHMARK_ID, differences, summarise
+from mindex.memory.embedder import EmbeddingUnavailableError
 from mindex.memory.store import MemoryStore
 from mindex.services.runner import (
     PLACEHOLDER_REGIME,
@@ -81,6 +83,7 @@ from mindex.sim.engine import AgentBook, ExecutionCosts, SimState, Simulator
 from mindex.sim.market import MarketData
 
 router = APIRouter(prefix="/experiments", tags=["results"])
+log = structlog.get_logger(__name__)
 
 NOT_STARTED = "Deney henüz başlatılmadı."
 NO_RESULTS = "Deney henüz sonuç üretmedi."
@@ -400,19 +403,40 @@ def _study_conditions(session: SessionDep, exp: Experiment) -> list[ConditionSum
     return [] if result is None else result.conditions
 
 
+SEARCH_MODE_HEADER = "X-Search-Mode"  # how `q` was applied: "hybrid" or "text"
+
+
 @router.get("/{experiment_id}/memories")
 def memories(
     experiment_id: str,
     session: SessionDep,
     _: CurrentUser,
+    embedder: EmbedderDep,
+    response: Response,
     regime: Annotated[Regime | None, Query()] = None,
     agent: Annotated[str | None, Query(max_length=100)] = None,
     q: Annotated[str | None, Query(max_length=200)] = None,
 ) -> list[MemoryOut]:
-    """Lessons of the experiment's agents, filtered by regime, agent slug and text."""
+    """Lessons of the experiment's agents, filtered by regime and agent slug.
+
+    Without `q`: most important first. With `q`: the hybrid ranking the agents' recall uses
+    (vector + full text, best first, at most `BROWSE_SEARCH_K`), reported as
+    `X-Search-Mode: hybrid`. When no embedder is configured or the embedding server does not
+    answer, `q` is a substring filter instead (`X-Search-Mode: text`), never a 500."""
     exp = _started(session, experiment_id, draft_status=status.HTTP_404_NOT_FOUND)
     slug_of = {ea.id: ea.agent.slug for ea in exp.agents if not agent or ea.agent.slug == agent}
-    rows = MemoryStore(session).browse(list(slug_of), regime=regime, contains=q)
+    store = MemoryStore(session, embedder)
+    rows: list[MemoryRow] | None = None
+    if q and embedder is not None:
+        try:
+            rows = [h.memory for h in store.browse_search(list(slug_of), q, regime=regime)]
+            response.headers[SEARCH_MODE_HEADER] = "hybrid"
+        except EmbeddingUnavailableError as exc:
+            log.warning("memory_search_embedding_unavailable", error=str(exc))
+    if rows is None:
+        rows = store.browse(list(slug_of), regime=regime, contains=q)
+        if q:
+            response.headers[SEARCH_MODE_HEADER] = "text"
     return [_memory_out(m, slug_of[m.experiment_agent_id]) for m in rows]
 
 

@@ -79,6 +79,11 @@ const send = async <T>(method: string, path: string, body?: unknown) =>
 export const api = {
   get: async <T>(path: string) => (await request(path)).json() as Promise<T>,
   text: async (path: string) => (await request(path)).text(),
+  /** GET whose answer also carries a response header (null when the header is absent). */
+  getWithHeader: async <T>(path: string, header: string) => {
+    const res = await request(path)
+    return { data: (await res.json()) as T, header: res.headers.get(header) }
+  },
   post: <T>(path: string, body?: unknown) => send<T>('POST', path, body),
   patch: <T>(path: string, body: unknown) => send<T>('PATCH', path, body),
   /** POSTs a YAML document as-is (e.g. an exported experiment configuration). */

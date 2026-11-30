@@ -22,11 +22,13 @@ from mindex.api.routers import agents, auth, experiments, live, results, studies
 from mindex.api.schemas import ApiErrorBody, ExperimentUpdate, Health
 from mindex.config import get_settings
 from mindex.db.session import get_session, get_sessionmaker
+from mindex.memory.embedder import LlamaServerEmbedder
 from mindex.services.live import LiveHub, LiveRunner, LiveSupervisor, binance_streams
 from mindex.services.runner import ExperimentRunner, InProcessQueue, resume_interrupted
 from mindex.telemetry import configure_tracing
 
 API_PREFIX = "/api"
+SEARCH_EMBED_TIMEOUT_SECONDS = 5.0
 
 health_router = APIRouter(tags=["system"])
 
@@ -148,6 +150,11 @@ async def _runner(app: FastAPI) -> AsyncGenerator[None]:
     work = LiveSupervisor(runner, live_runner)  # live experiments get their own thread
     jobs = InProcessQueue(work)
     app.state.job_queue = jobs
+    # The memory screen's search embeds the query; a person waits for it, so a short timeout
+    # (the runner's own embedder keeps the LLM timeout). Unreachable -> substring search.
+    app.state.embedder = LlamaServerEmbedder(
+        settings.embedding_base_url, settings.embedding_model, timeout=SEARCH_EMBED_TIMEOUT_SECONDS
+    )
     resume_interrupted(sessions, jobs)
     try:
         yield
