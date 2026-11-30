@@ -102,7 +102,7 @@ Tabloları oluşturan SQL komutları (DDL): [`db/schema.sql`](db/schema.sql). T�
 | attempts | smallint | H | 1–3 | Kaç denemede geçerli JSON alındı |
 | held_position | boolean | H | false | Tüm denemeler başarısız → pozisyon korundu (NF2) |
 | failures | jsonb | H | `[]`; dizi | Başarısız her denemenin nedeni, deneme sırasıyla (NF2): `invalid_json` (yanıt JSON değil ya da yarıda kesilmiş), `schema_violation` (JSON karar şemasına uymuyor), `portfolio_violation` (şemaya uyuyor ama ağırlık toplamı > 1 ya da aynı varlık iki kez). İlk denemede geçerli kararda boş; yeniden denemeyle geçerli kararda `attempts − 1`, pozisyon korunduysa `attempts` eleman. LLM sunucusuna erişilememesi ya da zaman aşımı burada yer almaz: deneme sayılmaz, koşu durur ve checkpoint'ten sürer. 0005 göçünden önce yazılan satırlarda boştur |
-| latency_ms | integer | E | ≥ 0 | Karar çağrısı süresi (NF1 p95 hedefi) |
+| latency_ms | integer | E | ≥ 0 | Karar çağrısı süresi (NF1 p95 hedefi). Yanıt [önbellekten](#llm_responses) geldiyse model gecikmesi değil arama süresidir; gecikme istatistikleri bu kararları dışarıda bırakmalıdır |
 | trace_id | text | E | | Kararın OpenTelemetry/Langfuse iz kimliği, 32 onaltılık hane (NF4); izleme kapalıyken ve LLM çağırmayan ajanlarda boş |
 
 ## trades
@@ -133,6 +133,17 @@ MCP misafir ajanının kayıtlı bir deneyde verdiği emirler (F9). `place_order
 | experiment_agent_id, day | uuid, date | H | PK; FK, CASCADE | Emrin ajanı ve karar günü; aynı gün yeni emir eskisinin yerine geçer |
 | decision | jsonb | H | | Doğrulanmış `Decision`: `allocations`, `confidence`, `rationale` |
 | created_at | timestamptz | H | varsayılan `now()` | Emrin (son) verildiği an |
+
+## llm_responses
+LLM yanıt önbelleği (F3, NF5). Koşucu, daha önce yanıtlanmış bir isteği sunucuya yeniden sormak yerine buradan okur; satır, yanıt gelir gelmez günün işleminden ayrı commit edilir ([ayrıntı](04-ai-pipeline.md#llm-yanıt-önbelleği-f3-nf5)). Hiçbir tabloya bağlı değildir; `MINDEX_LLM_RESPONSE_CACHE=false` iken okunmaz ve yazılmaz.
+
+| Alan | Tip | Boş? | Kısıt | Açıklama |
+|---|---|:-:|---|---|
+| key | text | H | PK | İstek gövdesinin (`model`, `messages`, `temperature`, `seed`, şema, `chat_template_kwargs`) kanonik JSON'unun SHA-256 özeti, 64 hex karakter |
+| model | text | H | | İstekteki model adı (`experiments.model_version`); anahtarın içindedir, burada yalnızca okunabilirlik ve temizlik için durur |
+| content | text | H | | Sunucunun yanıt metni, olduğu gibi (anonim varlık kodlarıyla; geçersiz ama verilmiş yanıt da saklanır) |
+| prompt_tokens, completion_tokens | integer | E | | Sunucunun bildirdiği token sayıları; bildirmediyse boş |
+| created_at | timestamptz | H | varsayılan `now()` | Yanıtın ilk alındığı an |
 
 ## memories
 | Alan | Tip | Boş? | Kısıt | Açıklama |

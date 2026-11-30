@@ -7,6 +7,10 @@ committed in one transaction. A process that dies mid-day therefore loses only t
 on restart (`resume_interrupted`) the run continues from the checkpoint with the same result,
 bit for bit, as an uninterrupted run. Any error marks the experiment `failed`.
 
+LLM answers are the exception to "loses only that day": the production chat client stores
+every answer in `llm_responses` in its own transaction (`mindex.services.llm_cache`), so the
+replayed day gets the answers the interrupted one got instead of asking the server again (F3).
+
 Conditions of LLM agents: C0 has no memory; C1 and C1' recall the agent's own lessons before
 each decision (C1 ranks with the day's regime, C1' without) and, after a position closes,
 write a post-mortem lesson that passes the numeric consistency check (dated the closing day,
@@ -107,6 +111,7 @@ from mindex.memory.recall import make_recall
 from mindex.memory.store import MemoryStore
 from mindex.postmortem.counterfactual import closed_on, counterfactual
 from mindex.postmortem.lesson import POSTMORTEM_PROMPT_VERSION, postmortem
+from mindex.services.llm_cache import CachedChatClient
 from mindex.sim.engine import ExecutionCosts, Fill, Observation, SimState, Simulator
 from mindex.sim.market import MarketData, MarketView
 
@@ -413,16 +418,18 @@ def runnable_errors(
     return errors
 
 
-def llama_cpp_clients(settings: Settings) -> ChatClientFactory:
-    """The production client: the experiment's model and seed on the configured llama-server."""
+def llama_cpp_clients(settings: Settings, sessions: SessionFactory) -> ChatClientFactory:
+    """The production client: the experiment's model and seed on the configured llama-server,
+    behind the response cache unless `MINDEX_LLM_RESPONSE_CACHE` is off (replay and live)."""
 
     def make(exp: Experiment) -> ChatClient:
-        return LlamaCppClient(
+        client = LlamaCppClient(
             settings.llm_base_url,
             exp.model_version,
             timeout=settings.llm_timeout_seconds,
             seed=exp.seed,
         )
+        return CachedChatClient(client, sessions) if settings.llm_response_cache else client
 
     return make
 
@@ -559,7 +566,7 @@ class ExperimentRunner:
         self.sessions = sessions
         self.settings = settings
         self.sleep = sleep  # between polls for a guest's order; injected so tests do not wait
-        self.chat_client = chat_client or llama_cpp_clients(settings)
+        self.chat_client = chat_client or llama_cpp_clients(settings, sessions)
         self.embedder = embedder or LlamaServerEmbedder(
             settings.embedding_base_url,
             settings.embedding_model,

@@ -33,6 +33,9 @@ OK = "ok"
 MODEL = "gen_ai.request.model"
 INPUT_TOKENS = "gen_ai.usage.input_tokens"
 OUTPUT_TOKENS = "gen_ai.usage.output_tokens"
+# On `llm.call` spans of a cached client: True when the answer came from `llm_responses` (the
+# span's duration is then a lookup, not a model latency), False when the server was asked.
+CACHE_HIT = "mindex.cache_hit"
 # Langfuse's names for what it shows on an observation (the rest lands in its metadata).
 SESSION = "langfuse.session.id"  # groups an experiment's traces
 OBSERVATION_TYPE = "langfuse.observation.type"

@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3.5-9b-q4_k_m"
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_retries: int = Field(default=2, ge=0, le=2)  # proposal: <= 2 (attempts 1-3)
+    # F3/NF5: the runner answers a request it has already sent from `llm_responses` instead of
+    # asking the server again (services/llm_cache.py). Off: every call goes to the server.
+    llm_response_cache: bool = True
 
     embedding_base_url: str = "http://localhost:8081/v1"  # second llama-server (--embedding)
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"

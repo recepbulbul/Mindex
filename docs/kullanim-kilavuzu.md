@@ -52,6 +52,7 @@ Ayarlar `MINDEX_` önekli ortam değişkenlerinden ya da komutu çalıştırdı�
 | `MINDEX_JWT_SECRET` | `change-me` | Yalnızca geliştirmede kabul edilir; `MINDEX_ENV=production` iken 32+ karakterlik rastgele değer zorunludur |
 | `MINDEX_LLM_BASE_URL` / `MINDEX_LLM_MODEL` | `http://localhost:8080/v1` / `qwen3.5-9b-q4_k_m` | Karar ve ders çağrıları |
 | `MINDEX_LLM_TIMEOUT_SECONDS` / `MINDEX_LLM_MAX_RETRIES` | `30` / `2` | Çağrı zaman aşımı; geçersiz yanıtta yeniden deneme (en çok 2) |
+| `MINDEX_LLM_RESPONSE_CACHE` | `true` | LLM yanıt önbelleği: koşucu daha önce yanıtlanmış isteği sunucuya sormaz, `llm_responses` tablosundan okur ([ayrıntı](04-ai-pipeline.md#llm-yanıt-önbelleği-f3-nf5)). `false`: her çağrı sunucuya gider. `bench-llm` ve `baseline --llm` önbelleği hiç kullanmaz |
 | `MINDEX_EMBEDDING_BASE_URL` / `MINDEX_EMBEDDING_MODEL` | `http://localhost:8081/v1` / `Qwen/Qwen3-Embedding-0.6B` | Hafıza (C1 ve sonrası) |
 | `MINDEX_REGIME_MODEL_PATH` | boş | `train-hmm` çıktısı; boşsa her gün `sideways` yer tutucusuyla etiketlenir |
 | `MINDEX_PPO_MODEL_DIR` | boş | `train-ppo` çıktı klasörü; boşsa `ppo` ajanı kullanılamaz |
@@ -213,7 +214,7 @@ Varsayılanlarla 5 koşul × 5 seed = 25 deney oluşur. Çalışma en az bir LLM
 
 ### 7.3 Kesintiden sonra sürdürmek
 
-Her günün kararları, işlemleri ve checkpoint'i tek veritabanı işleminde yazılır; yarım gün hiçbir zaman kalmaz. Bu yüzden kesilen koşu, kesintisiz koşuyla aynı sonucu verir.
+Her günün kararları, işlemleri ve checkpoint'i tek veritabanı işleminde yazılır; yarım gün hiçbir zaman kalmaz. Bu yüzden kesilen koşu, kesintisiz koşuyla aynı sonucu verir. Tek istisna LLM yanıtlarıdır: her yanıt alınır alınmaz ayrı bir işlemle yanıt önbelleğine (`llm_responses`) yazılır ve yarım günle birlikte geri alınmaz; gün yeniden işlenirken sunucuya yeniden sorulmaz, aynı yanıt kullanılır. Sunucu aynı isteğe ikinci kez başka yanıt verebildiği için (#72) bit bit aynılık buna dayanır; `MINDEX_LLM_RESPONSE_CACHE=false` iken gün ortasında kesilen koşu kesintisiz koşudan ayrışabilir.
 
 | Ne oldu | Deneyin durumu | Ne yapılır |
 |---|---|---|
@@ -307,6 +308,7 @@ Ayrıntı: [Akış 3, uygulama durumu](03-flows.md#uygulama-durumu-ip7).
 | C0 koşuyor, C1 ve sonrası `failed`; nedeni `EmbeddingUnavailableError` | Embedding sunucusu (8081) kapalı ya da `--embedding` olmadan başlatılmış | İkinci `llama-server`'ı [bölüm 4](#4-yerel-llmi-başlatmak)'teki gibi başlatın, koşuyu sürdürün |
 | `bench-llm` / `baseline --llm`: "LLM sunucusuna ulaşılamadı" | Aynı | Aynı |
 | Kararlarda çok sayıda "pozisyon korundu" | Model geçersiz yanıt veriyor (sunucu ayakta) | `study status`'un `hata` sütunundan türüne bakın; `--jinja` ve doğru model dosyasıyla başlattığınızı denetleyin |
+| Model dosyasını değiştirdim ama kararlar aynı; koşu olağandışı hızlı, `latency_ms` birkaç ms | Yanıtlar önbellekten geliyor: önbellek modeli yalnızca adıyla tanır | Model adını değiştirin (`--alias` ve `MINDEX_LLM_MODEL` birlikte) ya da önbelleği boşaltın: `TRUNCATE llm_responses;`. Gecikme ölçümü için `mindex bench-llm` kullanın (önbelleği kullanmaz) |
 | `failed`: "run provenance changed since the run started" | Koşu yarıdayken rejim modeli, embedding modeli ya da forum filtresi sürümü değişti | Eski ayara dönüp sürdürün ya da çalışmayı yeniden oluşturun; yarım koşu başka ayarla sürdürülmez |
 | Deney başlatılamıyor (422): PPO modeli yok | `MINDEX_PPO_MODEL_DIR` ayarlı değil | [Bölüm 5.2](#52-ppo-ajanı-isteğe-bağlı) ya da `ppo` ajanını çıkarın |
 | Çalışma oluşturulamıyor (422): dış (MCP) ajan | `mcp-guest` çalışmalara eklenemez (tek deneylere katılabilir) | Ajanı çalışmadan çıkarın; MCP için [bölüm 9](#9-mcp-misafir-ajanı) |

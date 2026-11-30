@@ -11,6 +11,8 @@
 --   * prices                  : yalnızca canlı modun kapanan günlük mumları (1 Ekim 2026 ve
 --                               sonrası); replay Parquet anlık görüntülerinden okur
 --   * guest_orders            : MCP misafir ajanının bir karar günü için verdiği emir (F9)
+--   * llm_responses           : LLM yanıt önbelleği; anahtar istek gövdesinin SHA-256 özeti
+--                               (F3, NF5), hiçbir deneye bağlı değildir
 --   * kısıt adları adlandırma kuralına uyar (ck_<tablo>_<ad>, fk_..., pk_<tablo>)
 --
 -- Görsel karşılığı : docs/05-er-diagram.md (tablolar arası ilişkiler)
@@ -158,6 +160,16 @@ CREATE TABLE guest_orders (
     decision            jsonb NOT NULL,                      -- doğrulanmış Decision
     created_at          timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (experiment_agent_id, day)
+);
+
+-- ---------------------------------------------------------------- LLM response cache
+CREATE TABLE llm_responses (
+    key               text PRIMARY KEY,                      -- istek gövdesinin SHA-256 özeti (hex)
+    model             text NOT NULL,                         -- istekteki model adı
+    content           text NOT NULL,                         -- sunucunun yanıt metni, olduğu gibi
+    prompt_tokens     integer,                               -- sunucu bildirmediyse NULL
+    completion_tokens integer,
+    created_at        timestamptz NOT NULL DEFAULT now()
 );
 
 -- ---------------------------------------------------------------- memory (pgvector)
