@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { login, RESEARCHER } from './helpers.ts'
 
@@ -67,5 +68,32 @@ test.describe('deneyler ve canlı borsa', () => {
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: `${COMPLETED} YAML olarak indir` }).click()
     expect((await download).suggestedFilename()).toBe('exp-test-c2.yaml')
+  })
+
+  test('indirilen YAML geri yüklenince yeni taslak olur; bozuk dosyanın hatası görünür', async ({
+    page,
+  }) => {
+    const pending = page.waitForEvent('download')
+    await page.getByRole('button', { name: `${DRAFT} YAML olarak indir` }).click()
+    const yaml = await readFile(await (await pending).path(), 'utf8')
+
+    const upload = page.getByLabel('Deney YAML dosyası')
+    await upload.setInputFiles({
+      name: 'bozuk.yaml',
+      mimeType: 'application/yaml',
+      buffer: Buffer.from('name: x\nunknown: 1\n'),
+    })
+    await expect(page.getByRole('main').getByRole('alert')).toContainText(
+      'YAML yüklenemedi: YAML okunamadı.',
+    )
+
+    await upload.setInputFiles({
+      name: 'deney.yaml',
+      mimeType: 'application/yaml',
+      buffer: Buffer.from(yaml.replace(/^name: .*$/m, 'name: YAML ile gelen deney')),
+    })
+    await expect(page.getByRole('main').getByRole('status')).toContainText('taslak olarak eklendi')
+    const row = page.getByRole('listitem').filter({ hasText: 'YAML ile gelen deney' })
+    await expect(row.getByText('Taslak')).toBeVisible()
   })
 })

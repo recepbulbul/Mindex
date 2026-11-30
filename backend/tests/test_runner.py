@@ -767,6 +767,36 @@ def test_agent_detail(api: TestClient, viewer: dict[str, str], finished: uuid.UU
     assert missing.status_code == 404
 
 
+def test_agent_detail_equity_is_the_portfolio_history(
+    api: TestClient, viewer: dict[str, str], finished: uuid.UUID, db_session: Session
+) -> None:
+    """F6: `equity` is the agent's own daily portfolio value, one point per simulated day."""
+    n = (END - START).days + 1
+    timeline = api.get(f"/api/experiments/{finished}/timeline", headers=viewer).json()
+    for slug in ("llm-momentum", "buy-hold-btc"):
+        res = api.get(f"/api/experiments/{finished}/agents/{slug}", headers=viewer)
+        assert res.status_code == 200, res.text
+        equity = res.json()["equity"]
+        assert all(set(p) == {"day", "equity"} for p in equity)
+        assert [p["day"] for p in equity] == [
+            (START + timedelta(days=i)).isoformat() for i in range(n)
+        ]
+        assert equity[0]["equity"] == 10_000
+        # The same series the live screen races, and what the runner stored for this agent.
+        run = next(r for r in timeline["runs"] if r["agent"]["id"] == slug)
+        assert equity == run["equity"]
+        stored = db_session.scalars(
+            select(PortfolioSnapshot.equity)
+            .join(ExperimentAgent)
+            .join(AgentRow)
+            .where(ExperimentAgent.experiment_id == finished, AgentRow.slug == slug)
+            .order_by(PortfolioSnapshot.day)
+        ).all()
+        assert [p["equity"] for p in equity] == [float(e) for e in stored]
+    # Rising BTC, bought once and held: the benchmark's history ends above where it began.
+    assert equity[-1]["equity"] > equity[0]["equity"]
+
+
 def test_report_uses_the_checkpoint(
     api: TestClient, viewer: dict[str, str], finished: uuid.UUID, db_session: Session
 ) -> None:
