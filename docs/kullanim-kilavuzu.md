@@ -33,7 +33,7 @@ uv run alembic upgrade head        # şemayı kurar, hazır ajanları ekler
 uv run mindex --help               # komut listesi
 ```
 
-Migration zinciri `0001 → 0002 → 0003 → 0004 → 0005 → 0007` biçimindedir (0006 yoktur); `0002` dokuz hazır ajanı ekler:
+Migration zinciri `0001 → 0002 → 0003 → 0004 → 0005 → 0007 → 0008` biçimindedir (0006 yoktur); `0002` dokuz hazır ajanı ekler:
 
 | Kimlik | Tür | Not |
 |---|---|---|
@@ -237,10 +237,10 @@ Giriş yaptıktan sonra sol menüde "Tüm deneyler", "Yeni deney" (yalnızca ara
 | Giriş | `/login` | E-posta ve parola. Kayıt formu yoktur; hesap `create-user` ile açılır. Demo hesap düğmeleri yalnızca sahte API modunda görünür |
 | Deneyler | `/experiments` | Öne çıkan tamamlanmış deneyin özeti ve portföy grafiği; duruma göre süzülebilen deney listesi. Satırda: "Başlat" (taslak) ya da "Yeniden başlat" (başarısız) düğmesi (araştırmacı), "Rapor" bağlantısı ve YAML indirme simgesi |
 | Yeni deney | `/experiments/new` | Tek deney formu: ad, mod (replay / canlı), koşul, tarihler, varlıklar, ajanlar, seed, komisyon, kayma. Dönem test penceresiyle çakışırsa uyarır; kullanılamayan ajanları (modelsiz PPO) nedeniyle işaretler. Yalnızca araştırmacı |
-| Canlı borsa | `/experiments/<id>/live` | Varlık sekmeleri, mum grafiği ve üzerinde işlem işaretleri, rejim etiketi, "Son işlemler", "Lider tablosu" (satırlar ajan sayfasına gider). Oynat / duraklat, başa sar, 1× / 5× / 20× hız ve gün kaydırıcısı yalnızca **ekrandaki gösterimi** oynatır; koşuyu durdurmaz ya da hızlandırmaz. Canlı deneylerde akış durumu ve "Canlı deneyi durdur" düğmesi de burada |
+| Canlı borsa | `/experiments/<id>/live` | Varlık sekmeleri, mum grafiği ve üzerinde işlem işaretleri, rejim etiketi, "Son işlemler", "Lider tablosu" (satırlar ajan sayfasına gider). Oynat / duraklat, başa sar, 1× / 5× / 20× / 50× hız ve gün kaydırıcısı yalnızca **ekrandaki gösterimi** oynatır; koşuyu durdurmaz ya da hızlandırmaz. Canlı deneylerde akış durumu ve "Canlı deneyi durdur" düğmesi de burada |
 | Ajan detayı | `/experiments/<id>/agents/<ajan>` | Portföy değeri, toplam getiri, Sharpe, maksimum düşüş ve portföy geçmişi. LLM ajanlarında "Kararlar ve gerekçeleri": her karar açılınca JSON'u, kullanılan anılar ve okunan forum mesajları; "pozisyon korundu" ve "N. deneme" rozetleri. Ayrıca hafıza ve güven skorları |
 | Forum ve hafıza | `/experiments/<id>/forum` | "Forum" sekmesi: mesaj akışı (rejime, gönderene, metne göre süzme; filtrenin işaretlediği mesajlar), güven matrisi ve güvenin zamanla değişimi. "Hafıza tarayıcı" sekmesi: derslerde arama ve her dersin karşı-olgusal tablosu. Forum yalnızca C2 ve C3'te, hafıza C0 dışında doludur |
-| Rapor | `/experiments/<id>/report` | En iyi LLM ajanı, al-ve-tut'a göre Sharpe ve MDD azalması, LLM sürü korelasyonu, ajan metrikleri tablosu, portföy grafiği, başarısız karar denemeleri; deney bir çalışmaya aitse koşul karşılaştırması. "CSV" dosya indirir, "PDF" tarayıcının yazdırma penceresini açar |
+| Rapor | `/experiments/<id>/report` | En iyi LLM ajanı, al-ve-tut'a göre Sharpe ve MDD azalması, LLM sürü korelasyonu, ajan metrikleri tablosu, portföy grafiği, başarısız karar denemeleri; deney bir çalışmaya aitse koşul karşılaştırması. "CSV" dosya indirir, "Yazdır / PDF kaydet" tarayıcının yazdırma penceresini açar |
 | Çalışmalar | `/studies` | Çalışma listesi ve ilerleme ("x/y koşu tamamlandı"). Araştırmacı için "Yeni çalışma" formu: ad, seed sayısı ve varsayılan olarak işaretli smoke seçeneği; dönem ve ajanlar sabittir (doğrulama dönemi, CLI'daki varsayılan set) |
 | Çalışma | `/studies/<id>` | Seed × koşul durum ızgarası (hücreler koşunun canlı ekranına gider), "Koşul karşılaştırması" ve "Koşul farkları" tabloları ("anlamlı" / "belirsiz" / "eksik"). Araştırmacı için "Başlat" / "Kalanları başlat" |
 | Hesap | `/account` | Rol ve oturum bilgisi. Buradaki "MCP erişim anahtarı" satırı yer tutucudur ("Sahte" rozetli); gerçek token komut satırından üretilir ([bölüm 9](#9-mcp-misafir-ajanı)) |
