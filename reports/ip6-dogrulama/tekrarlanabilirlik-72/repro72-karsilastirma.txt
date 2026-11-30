@@ -1,0 +1,40 @@
+      run      |     ref      |       agent        | gun | ayni_agirlik | ayni_metin |  ilk_fark  
+---------------+--------------+--------------------+-----+--------------+------------+------------
+ a2-kesintisiz | a-kesintisiz | llm-mean-reversion |  91 |           91 |         91 | 
+ a2-kesintisiz | a-kesintisiz | llm-momentum       |  91 |           91 |         91 | 
+ a2-kesintisiz | a-kesintisiz | llm-risk-averse    |  91 |           91 |         91 | 
+ a2-kesintisiz | a-kesintisiz | llm-sentiment      |  91 |           91 |         91 | 
+ A-calismasi   | a-kesintisiz | llm-mean-reversion |  91 |           80 |         80 | 2025-12-20
+ A-calismasi   | a-kesintisiz | llm-momentum       |  91 |           91 |         91 | 
+ A-calismasi   | a-kesintisiz | llm-risk-averse    |  91 |           91 |         91 | 
+ A-calismasi   | a-kesintisiz | llm-sentiment      |  91 |           91 |         91 | 
+ b-surdurme    | a-kesintisiz | llm-mean-reversion |  91 |           46 |         45 | 2025-11-16
+ b-surdurme    | a-kesintisiz | llm-momentum       |  91 |           46 |         45 | 2025-11-16
+ b-surdurme    | a-kesintisiz | llm-risk-averse    |  91 |           91 |         91 | 
+ b-surdurme    | a-kesintisiz | llm-sentiment      |  91 |           91 |         91 | 
+ c-onbelleksiz | a-kesintisiz | llm-mean-reversion |  91 |           91 |         91 | 
+ c-onbelleksiz | a-kesintisiz | llm-momentum       |  91 |           40 |         35 | 2025-11-05
+ c-onbelleksiz | a-kesintisiz | llm-risk-averse    |  91 |           91 |         91 | 
+ c-onbelleksiz | a-kesintisiz | llm-sentiment      |  91 |           49 |         36 | 2025-11-06
+ a2-kesintisiz | B-calismasi  | llm-mean-reversion |  91 |           91 |         91 | 
+ a2-kesintisiz | B-calismasi  | llm-momentum       |  91 |           91 |         91 | 
+ a2-kesintisiz | B-calismasi  | llm-risk-averse    |  91 |           91 |         91 | 
+ a2-kesintisiz | B-calismasi  | llm-sentiment      |  91 |           91 |         91 | 
+ A-calismasi   | B-calismasi  | llm-mean-reversion |  92 |           80 |         80 | 2025-12-20
+ A-calismasi   | B-calismasi  | llm-momentum       |  92 |           92 |         92 | 
+ A-calismasi   | B-calismasi  | llm-risk-averse    |  92 |           92 |         92 | 
+ A-calismasi   | B-calismasi  | llm-sentiment      |  92 |           92 |         92 | 
+ a-kesintisiz  | B-calismasi  | llm-mean-reversion |  91 |           91 |         91 | 
+ a-kesintisiz  | B-calismasi  | llm-momentum       |  91 |           91 |         91 | 
+ a-kesintisiz  | B-calismasi  | llm-risk-averse    |  91 |           91 |         91 | 
+ a-kesintisiz  | B-calismasi  | llm-sentiment      |  91 |           91 |         91 | 
+ b-surdurme    | B-calismasi  | llm-mean-reversion |  91 |           46 |         45 | 2025-11-16
+ b-surdurme    | B-calismasi  | llm-momentum       |  91 |           46 |         45 | 2025-11-16
+ b-surdurme    | B-calismasi  | llm-risk-averse    |  91 |           91 |         91 | 
+ b-surdurme    | B-calismasi  | llm-sentiment      |  91 |           91 |         91 | 
+ c-onbelleksiz | B-calismasi  | llm-mean-reversion |  91 |           91 |         91 | 
+ c-onbelleksiz | B-calismasi  | llm-momentum       |  91 |           40 |         35 | 2025-11-05
+ c-onbelleksiz | B-calismasi  | llm-risk-averse    |  91 |           91 |         91 | 
+ c-onbelleksiz | B-calismasi  | llm-sentiment      |  91 |           49 |         36 | 2025-11-06
+(36 rows)
+

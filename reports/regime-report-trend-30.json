@@ -1,0 +1,304 @@
+{
+  "artifact": "..\\models\\regime-hmm-trend-30.json",
+  "sha256": "51a5c697155197dd7a7846569c3de1c71a042fc65eb822d5dd4e110556e52ff9",
+  "labeling": "trend-30",
+  "features": [
+    "basket_momentum",
+    "basket_volatility",
+    "basket_trend_30"
+  ],
+  "splits": {
+    "train": {
+      "start": "2020-10-01",
+      "end": "2025-09-30",
+      "days": 1826,
+      "basket_return": 19.94419497429232,
+      "btc_return": 9.739950447918062,
+      "labels": {
+        "bull": {
+          "days": 521,
+          "share": 0.2853231106243154,
+          "mean_duration": 27.42105263157895,
+          "basket": {
+            "trailing_30d": {
+              "mean": 0.39097919646277046,
+              "n": 521
+            },
+            "forward_1d": {
+              "mean": 0.006369539910564674,
+              "n": 521
+            },
+            "forward_5d": {
+              "mean": 0.027080692804853815,
+              "n": 521
+            },
+            "forward_20d": {
+              "mean": 0.09532258499848201,
+              "n": 521
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": 0.24238573510096736,
+              "n": 521
+            },
+            "forward_1d": {
+              "mean": 0.002442328450136986,
+              "n": 521
+            },
+            "forward_5d": {
+              "mean": 0.010334385556964264,
+              "n": 521
+            },
+            "forward_20d": {
+              "mean": 0.03845542302114898,
+              "n": 521
+            }
+          }
+        },
+        "sideways": {
+          "days": 875,
+          "share": 0.4791894852135816,
+          "mean_duration": 26.515151515151516,
+          "basket": {
+            "trailing_30d": {
+              "mean": 0.014896540438590209,
+              "n": 875
+            },
+            "forward_1d": {
+              "mean": 0.0004332713867935677,
+              "n": 874
+            },
+            "forward_5d": {
+              "mean": 0.005742332299829337,
+              "n": 870
+            },
+            "forward_20d": {
+              "mean": 0.04569937703463302,
+              "n": 855
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": 0.031903152030335315,
+              "n": 875
+            },
+            "forward_1d": {
+              "mean": 0.0014208021601260204,
+              "n": 874
+            },
+            "forward_5d": {
+              "mean": 0.007951763350033463,
+              "n": 870
+            },
+            "forward_20d": {
+              "mean": 0.04222367681823111,
+              "n": 855
+            }
+          }
+        },
+        "bear": {
+          "days": 430,
+          "share": 0.23548740416210295,
+          "mean_duration": 22.63157894736842,
+          "basket": {
+            "trailing_30d": {
+              "mean": -0.164912982012742,
+              "n": 430
+            },
+            "forward_1d": {
+              "mean": 0.0015746682502368618,
+              "n": 430
+            },
+            "forward_5d": {
+              "mean": 0.00579255237947493,
+              "n": 430
+            },
+            "forward_20d": {
+              "mean": 0.012737531631384795,
+              "n": 430
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": -0.11552301684602355,
+              "n": 430
+            },
+            "forward_1d": {
+              "mean": 0.0017281392358894996,
+              "n": 430
+            },
+            "forward_5d": {
+              "mean": 0.009061141847552759,
+              "n": 430
+            },
+            "forward_20d": {
+              "mean": 0.02649849040882062,
+              "n": 430
+            }
+          }
+        }
+      },
+      "coherent": {
+        "basket": {
+          "trailing_30d": true,
+          "forward_1d": false,
+          "forward_5d": false,
+          "forward_20d": true
+        },
+        "btc": {
+          "trailing_30d": true,
+          "forward_1d": false,
+          "forward_5d": false,
+          "forward_20d": false
+        }
+      }
+    },
+    "validation": {
+      "start": "2025-10-01",
+      "end": "2026-03-31",
+      "days": 182,
+      "basket_return": -0.5088468089045698,
+      "btc_return": -0.4242212086699446,
+      "labels": {
+        "bull": {
+          "days": 0,
+          "share": 0.0,
+          "mean_duration": null,
+          "basket": {
+            "trailing_30d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_1d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_5d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_20d": {
+              "mean": null,
+              "n": 0
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_1d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_5d": {
+              "mean": null,
+              "n": 0
+            },
+            "forward_20d": {
+              "mean": null,
+              "n": 0
+            }
+          }
+        },
+        "sideways": {
+          "days": 106,
+          "share": 0.5824175824175825,
+          "mean_duration": 26.5,
+          "basket": {
+            "trailing_30d": {
+              "mean": -0.0019000470649343153,
+              "n": 106
+            },
+            "forward_1d": {
+              "mean": -0.003742979316676243,
+              "n": 105
+            },
+            "forward_5d": {
+              "mean": -0.022037686687155812,
+              "n": 101
+            },
+            "forward_20d": {
+              "mean": -0.09906789995337117,
+              "n": 86
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": 0.0016752418094600704,
+              "n": 106
+            },
+            "forward_1d": {
+              "mean": -0.0028174387064849845,
+              "n": 105
+            },
+            "forward_5d": {
+              "mean": -0.016343140411952478,
+              "n": 101
+            },
+            "forward_20d": {
+              "mean": -0.08029409636207316,
+              "n": 86
+            }
+          }
+        },
+        "bear": {
+          "days": 76,
+          "share": 0.4175824175824176,
+          "mean_duration": 25.333333333333332,
+          "basket": {
+            "trailing_30d": {
+              "mean": -0.2159967384299262,
+              "n": 76
+            },
+            "forward_1d": {
+              "mean": -0.0028647743272202063,
+              "n": 76
+            },
+            "forward_5d": {
+              "mean": -0.015964264951057107,
+              "n": 76
+            },
+            "forward_20d": {
+              "mean": -0.03644689373147983,
+              "n": 76
+            }
+          },
+          "btc": {
+            "trailing_30d": {
+              "mean": -0.16987517272502228,
+              "n": 76
+            },
+            "forward_1d": {
+              "mean": -0.0025235359400222887,
+              "n": 76
+            },
+            "forward_5d": {
+              "mean": -0.014351228541004577,
+              "n": 76
+            },
+            "forward_20d": {
+              "mean": -0.026567859199725572,
+              "n": 76
+            }
+          }
+        }
+      },
+      "coherent": {
+        "basket": {
+          "trailing_30d": null,
+          "forward_1d": null,
+          "forward_5d": null,
+          "forward_20d": null
+        },
+        "btc": {
+          "trailing_30d": null,
+          "forward_1d": null,
+          "forward_5d": null,
+          "forward_20d": null
+        }
+      }
+    }
+  }
+}
