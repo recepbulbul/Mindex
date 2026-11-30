@@ -120,7 +120,7 @@ function LiveStrip({
   )
 }
 
-const SPEEDS = [1, 5, 20] as const
+const SPEEDS = [1, 5, 20, 50] as const
 const BASE_TICK_MS = 600
 const ROW = 46 // leaderboard row height in px; rows slide by this much when ranks change
 

@@ -64,8 +64,13 @@ export default function ReportPage() {
           >
             <Download /> CSV
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => window.print()}>
-            <Printer /> PDF
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Tarayıcının yazdırma penceresini açar; PDF için hedef olarak “PDF olarak kaydet”i seçin."
+            onClick={() => window.print()}
+          >
+            <Printer /> Yazdır / PDF kaydet
           </Button>
         </>
       </ExperimentActions>
