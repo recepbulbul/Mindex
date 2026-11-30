@@ -58,7 +58,7 @@ export interface Agent {
   name: string
   kind: AgentKind
   persona: string | null
-  // false: this server cannot run the agent (no trained PPO model; MCP guests). It stays
+  // false: this server cannot run the agent (no trained PPO model). It stays
   // selectable, the form warns, and create/start answer 422.
   available: boolean
 }
@@ -201,7 +201,8 @@ export interface AgentRun {
 //   runner (a failed run resumes from its checkpoint, e.g. after the LLM server came back),
 //   which commits each day's decisions, trades and snapshots with a checkpoint and resumes from it
 //   after a restart. 409 in other states; 422 + fields when the runner cannot run it yet:
-//   `agentIds` (external MCP agents, buy-hold-btc without BTC), `promptVersion`.
+//   `agentIds` (buy-hold-btc without BTC), `promptVersion`. An external MCP agent decides
+//   through the MCP server; without an order for a day it holds its position.
 // Results of a started experiment (drafts: timeline 409, the others 404):
 // GET /experiments/:id/timeline: days up to the last checkpoint; `candles` has a key per
 //   experiment asset (not all five). `regimes` are the labels the run decided with: the HMM's

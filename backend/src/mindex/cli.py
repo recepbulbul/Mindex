@@ -314,11 +314,12 @@ def serve_api(host: str, port: int, *, reload: bool) -> None:
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
-def mcp_token(agent_id: str, days: int) -> None:
-    """Print a token that lets one external agent act on its own portfolio only (NF3)."""
+def mcp_token(agent_id: str, days: int, experiment: uuid.UUID | None = None) -> None:
+    """Print a token that lets one external agent act on its own portfolio only (NF3); with
+    `experiment`, in that recorded experiment only."""
     from mindex.mcp.auth import issue_agent_token
 
-    print(issue_agent_token(get_settings(), agent_id, timedelta(days=days)))
+    print(issue_agent_token(get_settings(), agent_id, timedelta(days=days), experiment))
 
 
 def mcp_app(
@@ -328,9 +329,13 @@ def mcp_app(
     host: str,
     port: int,
     idle_timeout: float | None = None,
+    experiment: uuid.UUID | None = None,
 ) -> Any:
-    """The MCP server's ASGI app over a fresh in-memory replay of `split` (never the test set)."""
+    """The MCP server's ASGI app over a fresh in-memory replay of `split` (never the test set)
+    or, with `experiment`, over the guests' seats in that recorded experiment."""
     from mindex.config import DEV_JWT_SECRET
+    from mindex.db.session import get_sessionmaker
+    from mindex.mcp.experiment import ExperimentSession
     from mindex.mcp.server import http_app
     from mindex.mcp.session import ArenaSession
 
@@ -338,6 +343,12 @@ def mcp_app(
     if host not in LOOPBACK and settings.jwt_secret.get_secret_value() == DEV_JWT_SECRET:
         # Anyone can sign agent tokens with the public placeholder.
         raise SystemExit("MINDEX_JWT_SECRET ayarlanmadan MCP sunucusu dışarıya açılamaz.")
+    if experiment is not None:
+        try:
+            seats = ExperimentSession(get_sessionmaker(), settings, experiment)
+        except ValueError as exc:
+            raise SystemExit(f"Deney MCP ile sunulamıyor: {exc}") from None
+        return http_app(seats, settings, host=host, port=port)
     market, start = _market(snapshot, split, unseal=False)
     session = ArenaSession(market, agents, start=start, idle_timeout=idle_timeout)
     return http_app(session, settings, host=host, port=port)
@@ -350,10 +361,12 @@ def serve_mcp(
     host: str,
     port: int,
     idle_timeout: float | None = None,
+    experiment: uuid.UUID | None = None,
 ) -> None:
     import uvicorn
 
-    uvicorn.run(mcp_app(snapshot, split, agents, host, port, idle_timeout), host=host, port=port)
+    app = mcp_app(snapshot, split, agents, host, port, idle_timeout, experiment)
+    uvicorn.run(app, host=host, port=port)
 
 
 def _read_password() -> str:
@@ -632,9 +645,19 @@ def main(argv: Sequence[str] | None = None) -> None:
         help="günün ilk emrinden bu kadar saniye sonra emir vermeyen ajanlar pozisyonunu korur "
         "ve gün ilerler (varsayılan: herkes beklenir)",
     )
+    mcp_serve.add_argument(
+        "--experiment",
+        type=uuid.UUID,
+        default=None,
+        help="bellekteki oturum yerine bu kayıtlı deneyin MCP ajanlarına hizmet et "
+        "(--split, --agents ve --idle-timeout kullanılmaz)",
+    )
     mcp_token_cmd = mcp_sub.add_parser("token", help="Bir ajan için erişim token'ı üret")
     mcp_token_cmd.add_argument("--agent", required=True)
     mcp_token_cmd.add_argument("--days", type=int, default=7, help="geçerlilik süresi (gün)")
+    mcp_token_cmd.add_argument(
+        "--experiment", type=uuid.UUID, default=None, help="token'ı bu kayıtlı deneye bağla"
+    )
     args = parser.parse_args(argv)
 
     reconfigure = getattr(sys.stdout, "reconfigure", None)
@@ -675,7 +698,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             serve_api(args.host, args.port, reload=args.reload)
         elif args.command == "mcp":
             if args.mcp_command == "token":
-                mcp_token(args.agent, args.days)
+                mcp_token(args.agent, args.days, args.experiment)
             else:
                 serve_mcp(
                     args.snapshot,
@@ -684,6 +707,7 @@ def main(argv: Sequence[str] | None = None) -> None:
                     args.host,
                     args.port,
                     args.idle_timeout,
+                    args.experiment,
                 )
         else:
             bench_llm(args.snapshot, args.reports, args.calls, args.prompt, args.lessons)

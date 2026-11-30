@@ -29,7 +29,7 @@ const UNAVAILABLE_NOTE: Record<AgentKind, string> = {
   rule: 'bu sunucuda çalıştırılamıyor.',
   llm: 'bu sunucuda çalıştırılamıyor.',
   rl: 'bu sunucuda eğitilmiş PPO modeli yok (MINDEX_PPO_MODEL_DIR); bu ajanla deney oluşturulamaz.',
-  external: 'MCP misafir ajanı koşucuda henüz desteklenmiyor; deney başlatılamaz.',
+  external: 'bu sunucuda çalıştırılamıyor.',
 }
 
 const PROTOTYPE_DEFAULTS: ExperimentCreateForm = {

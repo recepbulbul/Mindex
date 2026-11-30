@@ -93,28 +93,28 @@ describe('runs that finish in the background', () => {
 describe('experiments list against the backend', () => {
   it('shows why a start was refused', async () => {
     signIn('researcher')
-    // An MCP guest: the runner cannot run external agents yet.
+    // buy-hold-btc without BTC among the assets: the runner refuses the start.
     await api.post<Experiment>('/experiments', {
-      name: 'Dış ajanlı deney',
+      name: "BTC'siz deney",
       mode: 'replay',
       condition: 'C3',
       startDate: '2025-10-01',
       endDate: '2026-03-31',
-      assets: ['BTC', 'ETH'],
-      agentIds: ['buy-hold-btc', 'mcp-guest'],
+      assets: ['ETH'],
+      agentIds: ['buy-hold-btc', 'ma-cross'],
       seed: 1,
       commissionRate: 0.001,
       slippageBps: 5,
     })
     renderApp('/experiments')
-    const row = (await screen.findByText('Dış ajanlı deney')).closest('li')!
+    const row = (await screen.findByText("BTC'siz deney")).closest('li')!
     within(row)
       .getByRole('button', { name: /Başlat/ })
       .click()
     const alert = await within(row).findByRole('alert')
     expect(alert).toHaveTextContent(/Başlatılamadı: .+/)
     // The reason lives in the 422's fields, not in its generic detail.
-    expect(alert).toHaveTextContent(/dış \(MCP\) ajanlar/)
+    expect(alert).toHaveTextContent(/varlıklarda BTC olmalı/)
   })
 
   it('features a run without LLM agents with its best agent', async () => {

@@ -24,8 +24,13 @@ decision answer. Posts, reads, verdicts and trust are written in the day's trans
 stores from the Binance stream instead of the snapshot: every call of `advance` continues from
 the checkpoint over the days that closed since, and leaves the experiment `running`.
 
+MCP guests (F9): an external agent's decision for day `t` is the order it placed for that day
+through the MCP server (`mindex.mcp.experiment`), stored in `guest_orders`. The runner waits up
+to `MINDEX_MCP_ORDER_TIMEOUT_SECONDS` for it; without one the guest holds. Days already
+committed are never re-read, so a resumed run continues from the checkpoint as any other; the
+interrupted day reads the stored order again.
+
 Scope until later work packages (refused with an explicit message, never run silently):
-- external MCP agents;
 - the PPO agent without a trained artefact (`MINDEX_PPO_MODEL_DIR`; training needs torch,
   which runs on the GPU machine).
 
@@ -53,11 +58,11 @@ from typing import Any, Protocol, cast
 
 import polars as pl
 import structlog
-from sqlalchemy import Engine, select, text
+from sqlalchemy import Engine, bindparam, select, text
 from sqlalchemy.orm import Session
 
 from mindex import telemetry
-from mindex.agents.base import BaseAgent
+from mindex.agents.base import AgentKind, BaseAgent
 from mindex.agents.llm import (
     DECISION_V1,
     FORUM_VERSION,
@@ -87,6 +92,7 @@ from mindex.db.models import (
     ExperimentAgent,
     ExperimentMode,
     ExperimentStatus,
+    GuestOrder,
     PortfolioSnapshot,
     PriceRow,
     TradeRow,
@@ -119,6 +125,8 @@ log = structlog.get_logger(__name__)
 
 SessionFactory = Callable[[], Session]
 ChatClientFactory = Callable[[Experiment], ChatClient]
+GuestOrders = Callable[[date], Decision | None]  # a guest's order for a decision day, if any
+GUEST_POLL_SECONDS = 0.5
 
 
 class DataUnavailableError(RuntimeError):
@@ -360,11 +368,9 @@ def regime_labels(market: MarketData, settings: Settings) -> list[Regime]:
 
 
 def agent_available(agent: AgentRow, settings: Settings) -> bool:
-    """Whether this server can run the agent: PPO needs a trained model, MCP guests are not
-    supported by the runner yet. Unavailable agents stay listed (the form warns about them)."""
-    if agent.kind is AgentKindDb.RL:
-        return settings.ppo_model_dir is not None
-    return agent.kind is not AgentKindDb.EXTERNAL
+    """Whether this server can run the agent: PPO needs a trained model. Unavailable agents
+    stay listed (the form warns about them)."""
+    return agent.kind is not AgentKindDb.RL or settings.ppo_model_dir is not None
 
 
 def agent_rows(exp: Experiment) -> list[ExperimentAgent]:
@@ -384,8 +390,6 @@ def runnable_errors(
             problems.append(
                 f"{a.slug}: PPO ajanı eğitilmiş model ister (MINDEX_PPO_MODEL_DIR ayarlı değil)"
             )
-        elif a.kind is AgentKindDb.EXTERNAL:
-            problems.append(f"{a.slug}: dış (MCP) ajanlar koşucuda henüz desteklenmiyor")
         elif a.params.get("rule") == "buy_and_hold" and a.params["asset"] not in exp.assets:
             problems.append(f"{a.slug}: varlıklarda {a.params['asset']} olmalı")
     if problems:
@@ -423,6 +427,21 @@ def llama_cpp_clients(settings: Settings) -> ChatClientFactory:
     return make
 
 
+class ExperimentGuest(BaseAgent):
+    """An MCP guest in a recorded experiment: it plays the order placed for the decision day
+    and holds without one. The observation is not used: the guest saw the same day through
+    the MCP tools (`mindex.mcp.experiment`)."""
+
+    kind = AgentKind.EXTERNAL
+
+    def __init__(self, agent_id: str, orders: GuestOrders) -> None:
+        super().__init__(agent_id)
+        self._orders = orders
+
+    def decide(self, obs: Observation) -> Decision | None:
+        return self._orders(obs.view.day)
+
+
 def build_agent(
     row: AgentRow,
     exp: Experiment,
@@ -430,6 +449,7 @@ def build_agent(
     chat_client: ChatClientFactory,
     recall: Recall | None = None,
     forum: Forum | None = None,
+    orders: GuestOrders | None = None,
 ) -> BaseAgent:
     params = row.params
     match row.kind, params.get("rule"):
@@ -456,6 +476,8 @@ def build_agent(
             from mindex.agents.ppo import PPOAgent  # loads SB3/torch only when used
 
             return PPOAgent.from_artifact(settings.ppo_model_dir, agent_id=row.slug)
+        case AgentKindDb.EXTERNAL, _ if orders is not None:
+            return ExperimentGuest(row.slug, orders)
         case _:
             raise UnsupportedExperimentError({"agentIds": f"{row.slug}: koşucu bu ajanı kuramaz"})
 
@@ -532,9 +554,11 @@ class ExperimentRunner:
         settings: Settings,
         chat_client: ChatClientFactory | None = None,
         embedder: Embedder | None = None,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self.sessions = sessions
         self.settings = settings
+        self.sleep = sleep  # between polls for a guest's order; injected so tests do not wait
         self.chat_client = chat_client or llama_cpp_clients(settings)
         self.embedder = embedder or LlamaServerEmbedder(
             settings.embedding_base_url,
@@ -647,6 +671,11 @@ class ExperimentRunner:
                             if forum is not None and ea.id in members
                             else None
                         ),
+                        orders=(
+                            self._guest_orders(session, ea)
+                            if ea.agent.kind is AgentKindDb.EXTERNAL
+                            else None
+                        ),
                     )
                 )
                 for ea in links
@@ -722,6 +751,32 @@ class ExperimentRunner:
             exp.status = ExperimentStatus.COMPLETED
             session.commit()
             log.info("experiment_completed", experiment_id=str(exp.id))
+
+    def _guest_orders(self, session: Session, ea: ExperimentAgent) -> GuestOrders:
+        """The order an MCP guest placed for a decision day, waited for up to
+        `mcp_order_timeout_seconds`; None (hold) when none arrived.
+
+        The final read holds the experiment's row lock, as `ExperimentSession.place_order`
+        does while it writes: an order is either read here or written for a later day, never
+        accepted for a day that was already decided. The lock lasts until the day's commit.
+        """
+        query = select(GuestOrder.decision).where(
+            GuestOrder.experiment_agent_id == ea.id, GuestOrder.day == bindparam("day")
+        )
+        lock = select(Experiment.id).where(Experiment.id == ea.experiment_id).with_for_update()
+
+        def order_for(day: date) -> Decision | None:
+            deadline = time.monotonic() + self.settings.mcp_order_timeout_seconds
+            while session.scalar(query, {"day": day}) is None and time.monotonic() < deadline:
+                self.sleep(GUEST_POLL_SECONDS)
+            session.execute(lock)
+            order = session.scalar(query, {"day": day})
+            if order is None:
+                log.info("guest_order_missing", agent=ea.agent.slug, day=day.isoformat())
+                return None
+            return Decision.model_validate(order)
+
+        return order_for
 
     @staticmethod
     def _recall(

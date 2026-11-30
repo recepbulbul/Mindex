@@ -9,6 +9,8 @@ Differences from the reference DDL, all deliberate:
 - `decisions.failures`: why each failed decision attempt failed (NF2).
 - `prices` holds only the closed daily bars of live mode (after the snapshots, F4); replays
   keep reading the Parquet snapshots.
+- `guest_orders`: what an MCP guest ordered for a day of a recorded experiment (F9); the
+  runner turns it into that day's decision.
 - Constraint names follow `NAMING_CONVENTION`, so later migrations can address them.
 """
 
@@ -307,6 +309,21 @@ class PortfolioSnapshot(Base):
     equity: Mapped[Decimal] = mapped_column(Numeric(20, 2))
     cash: Mapped[Decimal] = mapped_column(Numeric(20, 2))
     holdings: Mapped[dict[str, Any]]
+
+
+class GuestOrder(Base):
+    """An MCP guest's order for one decision day of an experiment (F9): written by the MCP
+    server's `place_order`, read by the runner when it decides that day. A later order for the
+    same day replaces the earlier one until the runner has taken it."""
+
+    __tablename__ = "guest_orders"
+
+    experiment_agent_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("experiment_agents.id", ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[date] = mapped_column(primary_key=True)
+    decision: Mapped[dict[str, Any]]  # a validated `Decision`
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class MemoryRow(Base):

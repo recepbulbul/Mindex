@@ -40,7 +40,7 @@ Migration zinciri `0001 → 0002 → 0003 → 0004 → 0005 → 0007` biçiminde
 | `buy-hold-btc`, `equal-weight`, `ma-cross` | kural | Her zaman koşar |
 | `llm-momentum`, `llm-mean-reversion`, `llm-sentiment`, `llm-risk-averse` | LLM | `llama-server` ister |
 | `ppo` | pekiştirmeli öğrenme | Eğitilmiş model ister ([bölüm 5.2](#52-ppo-ajanı-isteğe-bağlı)); yoksa deney 422 ile reddedilir |
-| `mcp-guest` | dış ajan | Kayıtlı deneylerde henüz koşturulmaz (422); ayrı MCP oturumunda kullanılır ([bölüm 9](#9-mcp-misafir-ajanı)) |
+| `mcp-guest` | dış ajan | Tek deneylere katılabilir, çalışmalara (study) eklenemez; ayrı MCP oturumunda da kullanılır ([bölüm 9](#9-mcp-misafir-ajanı)) |
 
 ### 2.2 Ayarlar (`.env`)
 
@@ -236,7 +236,7 @@ Giriş yaptıktan sonra sol menüde "Tüm deneyler", "Yeni deney" (yalnızca ara
 | Tanıtım | `/` | Projenin kısa anlatımı ve koşul tablosu. Buradaki sonuç kartları prototipin sahte verisidir, ölçüm değildir |
 | Giriş | `/login` | E-posta ve parola. Kayıt formu yoktur; hesap `create-user` ile açılır. Demo hesap düğmeleri yalnızca sahte API modunda görünür |
 | Deneyler | `/experiments` | Öne çıkan tamamlanmış deneyin özeti ve portföy grafiği; duruma göre süzülebilen deney listesi. Satırda: "Başlat" (taslak) ya da "Yeniden başlat" (başarısız) düğmesi (araştırmacı), "Rapor" bağlantısı ve YAML indirme simgesi |
-| Yeni deney | `/experiments/new` | Tek deney formu: ad, mod (replay / canlı), koşul, tarihler, varlıklar, ajanlar, seed, komisyon, kayma. Dönem test penceresiyle çakışırsa uyarır; kullanılamayan ajanları (modelsiz PPO, MCP misafiri) nedeniyle işaretler. Yalnızca araştırmacı |
+| Yeni deney | `/experiments/new` | Tek deney formu: ad, mod (replay / canlı), koşul, tarihler, varlıklar, ajanlar, seed, komisyon, kayma. Dönem test penceresiyle çakışırsa uyarır; kullanılamayan ajanları (modelsiz PPO) nedeniyle işaretler. Yalnızca araştırmacı |
 | Canlı borsa | `/experiments/<id>/live` | Varlık sekmeleri, mum grafiği ve üzerinde işlem işaretleri, rejim etiketi, "Son işlemler", "Lider tablosu" (satırlar ajan sayfasına gider). Oynat / duraklat, başa sar, 1× / 5× / 20× hız ve gün kaydırıcısı yalnızca **ekrandaki gösterimi** oynatır; koşuyu durdurmaz ya da hızlandırmaz. Canlı deneylerde akış durumu ve "Canlı deneyi durdur" düğmesi de burada |
 | Ajan detayı | `/experiments/<id>/agents/<ajan>` | Portföy değeri, toplam getiri, Sharpe, maksimum düşüş ve portföy geçmişi. LLM ajanlarında "Kararlar ve gerekçeleri": her karar açılınca JSON'u, kullanılan anılar ve okunan forum mesajları; "pozisyon korundu" ve "N. deneme" rozetleri. Ayrıca hafıza ve güven skorları |
 | Forum ve hafıza | `/experiments/<id>/forum` | "Forum" sekmesi: mesaj akışı (rejime, gönderene, metne göre süzme; filtrenin işaretlediği mesajlar), güven matrisi ve güvenin zamanla değişimi. "Hafıza tarayıcı" sekmesi: derslerde arama ve her dersin karşı-olgusal tablosu. Forum yalnızca C2 ve C3'te, hafıza C0 dışında doludur |
@@ -253,7 +253,7 @@ Notlar:
 
 ## 9. MCP misafir ajanı
 
-Dış bir LLM ajanı arenaya MCP sunucusu üzerinden bağlanır. Bu, kayıtlı deneylerden ayrı, bellekte tutulan bir replay oturumudur: veritabanına yazmaz, sunucu kapanınca sıfırlanır.
+Dış bir LLM ajanı arenaya MCP sunucusu üzerinden bağlanır. İki kullanım biçimi vardır: bellekte tutulan bağımsız bir replay oturumu (veritabanına yazmaz, sunucu kapanınca sıfırlanır) ve kayıtlı bir deneye katılım (aşağıda).
 
 ```bash
 uv run mindex mcp token --agent mcp-guest      # token'ı yazdırır (varsayılan 7 gün; --days ile değişir)
@@ -266,6 +266,15 @@ MCP istemcinizi `http://127.0.0.1:8765/mcp` adresine (streamable HTTP) `Authoriz
 - `--idle-timeout <saniye>`: günün ilk emrinden sonra bu süre içinde emir vermeyen ajan o gün pozisyonunu korur ve gün ilerler. Verilmezse herkes beklenir.
 - `--split train` başka dönem seçer; `--split test` reddedilir.
 - `--host` / `--port` değiştirilebilir, ama `MINDEX_JWT_SECRET` hâlâ `change-me` iken sunucu `127.0.0.1` dışına açılmayı reddeder. Token ve sunucu aynı anahtarı kullanmalıdır.
+
+**Kayıtlı deneye katılım.** Ajan listesinde `mcp-guest` olan tek bir deney oluşturun, sonra:
+
+```bash
+uv run mindex mcp token --agent mcp-guest --experiment <deney-id>   # token yalnızca bu deneyde geçerlidir
+uv run mindex mcp serve --experiment <deney-id>                     # --split, --agents, --idle-timeout kullanılmaz
+```
+
+Deneyi başlatınca koşucu her gün misafirin o güne verdiği emri en çok `MINDEX_MCP_ORDER_TIMEOUT_SECONDS` (varsayılan 60) saniye bekler; emir gelmezse misafir pozisyonunu korur ve karar `held_position` olarak kaydedilir. Emirler diğer ajanlarla aynı portföy kurallarından geçer, kararlar ve işlemler veritabanına yazılır. Koşucu beklerken kuyruktaki diğer deneyler de bekler. Çalışmalara (study) MCP misafiri eklenemez: emirler gerçek zamana bağlı olduğu için koşul karşılaştırması tekrarlanabilir olmaz.
 
 Ayrıntı ve yetkilendirme kuralları: [MCP sunucusu](02-architecture.md#mcp-sunucusu-f9-nf3).
 
@@ -300,7 +309,7 @@ Ayrıntı: [Akış 3, uygulama durumu](03-flows.md#uygulama-durumu-ip7).
 | Kararlarda çok sayıda "pozisyon korundu" | Model geçersiz yanıt veriyor (sunucu ayakta) | `study status`'un `hata` sütunundan türüne bakın; `--jinja` ve doğru model dosyasıyla başlattığınızı denetleyin |
 | `failed`: "run provenance changed since the run started" | Koşu yarıdayken rejim modeli, embedding modeli ya da forum filtresi sürümü değişti | Eski ayara dönüp sürdürün ya da çalışmayı yeniden oluşturun; yarım koşu başka ayarla sürdürülmez |
 | Deney başlatılamıyor (422): PPO modeli yok | `MINDEX_PPO_MODEL_DIR` ayarlı değil | [Bölüm 5.2](#52-ppo-ajanı-isteğe-bağlı) ya da `ppo` ajanını çıkarın |
-| Deney başlatılamıyor (422): dış (MCP) ajan | `mcp-guest` kayıtlı deneylerde henüz koşturulmaz | Ajanı çıkarın; MCP için [bölüm 9](#9-mcp-misafir-ajanı) |
+| Çalışma oluşturulamıyor (422): dış (MCP) ajan | `mcp-guest` çalışmalara eklenemez (tek deneylere katılabilir) | Ajanı çalışmadan çıkarın; MCP için [bölüm 9](#9-mcp-misafir-ajanı) |
 | "the test split is sealed…" ya da dönem reddediliyor | Dönem 2026-04-01 → 2026-09-30 penceresine değiyor | Doğrulama dönemini kullanın ([bölüm 3](#3-veri-ve-mühürlü-test-dönemi)) |
 | "… does not match the manifest checksum" | Parquet dosyası `manifest.json` ile uyuşmuyor | `mindex fetch-data` ile yeniden çekin; depodaki manifest'le karşılaştırın |
 | `failed`: "the snapshot has no …" ya da Parquet dosyası bulunamıyor | Veri çekilmemiş ya da dönem / varlık anlık görüntüde yok | `mindex fetch-data`; dönemi denetleyin |
