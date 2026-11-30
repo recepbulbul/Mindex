@@ -140,7 +140,7 @@ Bu akış [`backend/src/mindex/data/stream.py`](../backend/src/mindex/data/strea
 - **Tarayıcı kanalı:** `WSS /api/ws/experiments/{id}`. JWT URL'de değil, tarayıcının gönderdiği ilk mesajdadır (`{"token", "after"}`); geçersiz oturumda 4401, bilinmeyen deneyde 4404 ile kapanır. Mesajlar: `status` (akış durumu), `tick` (açık mumlar ve anlık portföy değerleri, saniyede en çok 4) ve `day` (bir gün yazıldı; ekran zaman çizelgesini yeniden ister). Kanal koparsa ekran 2 saniyelik yoklamayla (polling) çalışmaya devam eder ve kanalı 1, 2, 4, 8, 15 sn aralıklarla yeniden açar.
 - **Durdurma:** `POST /api/experiments/{id}/stop` canlı deneyi `completed` yapar (kesindir, yeniden başlatılamaz); koşucu bunu en geç bir saniyede görür ve akışı kapatır.
 - **Akışta olmayan veriler:** Fear & Greed ve funding oranı canlı akışta yoktur; canlı modda ajan gözleminde boş (`null`) gelir.
-- **Ölçülmedi:** NF1'in "tick → ekran p95 < 500 ms, 50 izleyici" hedefi yük testiyle (k6, İP9) ölçülecek.
+- **Yalnızca yerelde ölçüldü:** NF1'in "tick → ekran p95 < 500 ms, 50 izleyici" hedefi için yük testi [`loadtest/`](../loadtest/README.md) altındadır. Aynı makinede (localhost, ağ gecikmesi yok) 50 izleyiciyle p95 4,2 ms çıktı ([sonuç ve çekinceler](../loadtest/SONUC.md)); k6 senaryosu yazıldı ama henüz çalıştırılmadı, dağıtım ortamında ölçüm yapılmadı.
 
 ---
 
