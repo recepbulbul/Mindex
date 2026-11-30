@@ -10,6 +10,8 @@
 
 Mindex dört katmandan oluşur: **Veri**, **Simülatör**, **Ajanlar**, **Sunum/Protokol**. Uzun süren deneyler web API'sinin (FastAPI) sürecinden ayrı bir arka plan sürecinde, yani bir işçide (*worker*) koşar; böylece bir deney saatlerce sürse de web arayüzü yanıt vermeye devam eder. Büyük dil modeli (LLM) sunucuda değil, ekran kartı (GPU) olan bir dizüstünde çalışır; sunucu ona Tailscale adlı şifreli özel ağ tüneliyle bağlanır.
 
+> **Uygulama durumu:** Bu belgedeki ayrı işçi süreci, Redis Streams ve VPS dağıtımı hedef tasarımdır. Bugünkü kodda deney koşucusu ve canlı yayın API süreci içindedir (`mindex serve`; süreç içi kuyruk `InProcessQueue`, yayın `LiveHub`) ve `docker-compose.yml` yalnızca veritabanını (`db`) başlatır. Ayrıntı: [Akış 1](03-flows.md#akış-1--deney-oluşturma-ve-yürütme-f2-f3-nf2) ve [Akış 3, uygulama durumu](03-flows.md#uygulama-durumu-ip7).
+
 Diyagramlar [C4 modeli](https://c4model.com/) adlı yaygın gösterimle çizilmiştir: seviye 1 sistemi dışarıdan tek kutu olarak, seviye 2 ise içindeki çalışan parçaları (konteynerleri) gösterir.
 
 ## Bağlam (C4 seviye 1)

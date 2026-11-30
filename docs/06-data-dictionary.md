@@ -58,7 +58,7 @@ Tabloları oluşturan SQL komutları (DDL): [`db/schema.sql`](db/schema.sql). T�
 | name | text | H | 3–120 karakter | |
 | mode | experiment_mode | H | `replay` \| `live` | Geçmiş veri tekrarı veya canlı paper-trading |
 | condition | experiment_condition | H | C0, C1, C1_NO_REGIME, C2, C3 | Ablasyon koşulu |
-| status | experiment_status | H | `draft` | draft → queued → running ⇄ paused → completed / failed |
+| status | experiment_status | H | `draft` | draft → queued → running → completed / failed; `failed` yeniden başlatılınca yine `queued`. `paused` enum'da vardır ama henüz hiçbir uç deneyi bu duruma geçirmez |
 | start_date / end_date | date | H / E | end > start | Canlı modda `end_date` boş olabilir |
 | assets | text[] | H | ≥ 1 eleman | Deneydeki varlık evreni |
 | seed | integer | H | | Tüm rastgelelik kaynakları bu seed'den türetilir (F3) |

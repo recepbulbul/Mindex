@@ -10,7 +10,7 @@ test.describe('canlı paper-trading (F4)', () => {
     await login(page, RESEARCHER)
     await page.getByRole('main').getByRole('link', { name: LIVE, exact: true }).click()
     await expect(page).toHaveURL(/\/experiments\/exp-live-c3\/live$/)
-    await expect(page.getByText('Çalışıyor')).toBeVisible()
+    await expect(page.getByText('Çalışıyor', { exact: true }).first()).toBeVisible()
 
     // The push channel (WebSocket) is open and brings the bar that has not closed yet.
     await expect(page.getByText('Binance akışı bağlı')).toBeVisible()
