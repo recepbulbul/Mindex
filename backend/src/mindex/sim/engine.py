@@ -168,7 +168,10 @@ class SimState:
         def book(b: AgentBook) -> dict[str, Any]:
             return {
                 "cash": b.portfolio.cash,
-                "holdings": {str(a): q for a, q in b.portfolio.holdings.items()},
+                # A list of pairs, not an object: the checkpoint is stored as `jsonb`, which
+                # does not keep an object's key order, and the order of the holdings reaches
+                # the LLM prompt (the portfolio's weights) and the float sums (#72).
+                "holdings": [[str(a), q] for a, q in b.portfolio.holdings.items()],
                 "equity": b.equity,
                 "invested": b.invested,
                 "fills": [_fill_to_dict(f) for f in b.fills],
@@ -183,9 +186,13 @@ class SimState:
         data = cast(dict[str, Any], json.loads(raw))
         books: dict[str, AgentBook] = {}
         for agent_id, b in cast(dict[str, dict[str, Any]], data["books"]).items():
-            holdings = {
-                Asset(a): float(q) for a, q in cast(dict[str, float], b["holdings"]).items()
-            }
+            raw_holdings = b["holdings"]  # an object in checkpoints written before #72
+            pairs = (
+                cast(dict[str, float], raw_holdings).items()
+                if isinstance(raw_holdings, dict)
+                else cast(list[tuple[str, float]], raw_holdings)
+            )
+            holdings = {Asset(a): float(q) for a, q in pairs}
             fills = [_fill_from_dict(f) for f in cast(list[dict[str, Any]], b["fills"])]
             books[agent_id] = AgentBook(
                 Portfolio(float(b["cash"]), holdings),
