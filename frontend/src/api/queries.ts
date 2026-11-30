@@ -8,6 +8,7 @@ import type {
   ExperimentCreate,
   ForumMessage,
   Memory,
+  MemorySearchMode,
   Regime,
   Report,
   Study,
@@ -117,7 +118,12 @@ export const useMemories = (id: string, filter: MemoryFilter) =>
       const qs = new URLSearchParams(
         Object.entries(filter).filter((e): e is [string, string] => Boolean(e[1])),
       )
-      return api.get<Memory[]>(`/experiments/${id}/memories?${qs}`)
+      return api
+        .getWithHeader<Memory[]>(`/experiments/${id}/memories?${qs}`, 'X-Search-Mode')
+        .then(({ data, header }) => ({
+          items: data,
+          searchMode: header as MemorySearchMode | null,
+        }))
     },
     placeholderData: (prev) => prev,
   })

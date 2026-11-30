@@ -241,6 +241,23 @@ describe('forum and memory (F7)', () => {
       expect(badges.every((b) => b.textContent === 'Ayı')).toBe(true)
     })
   })
+
+  it('says how a lesson search was ranked', async () => {
+    signIn('viewer')
+    const { user } = renderApp('/experiments/exp-test-c3/forum?view=memory')
+    await screen.findByText(/^\d+ ders$/) // no query: no note
+    // The mock has no embedding server: the substring fallback, and the screen says so.
+    await user.type(screen.getByLabelText('Derslerde ara'), 'a')
+    expect(await screen.findByText(/yalnızca metin eşleşmesi/)).toBeInTheDocument()
+
+    server.use(
+      http.get('*/experiments/:id/memories', () =>
+        HttpResponse.json([], { headers: { 'X-Search-Mode': 'hybrid' } }),
+      ),
+    )
+    await user.type(screen.getByLabelText('Derslerde ara'), 'b')
+    expect(await screen.findByText('Eşleşen ders yok')).toBeInTheDocument()
+  })
 })
 
 describe('report (F8)', () => {

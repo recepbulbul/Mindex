@@ -214,7 +214,10 @@ export interface AgentRun {
 //   judged on the close of t+5 (`verified`, null until then and for neutral stances); posts the
 //   injection filter flags are kept for the record and never shown to an agent. `content` is
 //   stored sanitised and anonymised (ASSET_A…), at most 280 characters.
-// GET /experiments/:id/memories?regime=&agent=&q=: most important first.
+// GET /experiments/:id/memories?regime=&agent=&q=: most important first. With `q` the
+//   response header `X-Search-Mode` says how it was applied: `hybrid` (vector + full text,
+//   most relevant first, at most 20 lessons) or `text` (substring filter, when the
+//   embedding server does not answer; still most important first).
 export interface Timeline {
   experimentId: string
   days: string[]
@@ -275,6 +278,8 @@ export interface Counterfactual {
   half: number
   stopLoss: number
 }
+
+export type MemorySearchMode = 'hybrid' | 'text'
 
 export interface Memory {
   id: string

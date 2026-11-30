@@ -30,6 +30,7 @@ from mindex.memory.embedder import Embedder, tokenize
 RRF_K = 10  # small lists (one agent's lessons): a lower k keeps rank differences visible
 IMPORTANCE_WEIGHT = 0.3  # importance scales relevance into [1 - w, 1]
 REGIME_BONUS = 0.2  # a regime match multiplies relevance by 1 + bonus (off in C1_NO_REGIME)
+BROWSE_SEARCH_K = 20  # the memory screen's search: every lesson gets a score, so cut the tail
 
 
 @dataclass(frozen=True, slots=True)
@@ -169,6 +170,42 @@ class MemoryStore:
         use_regime: bool,
     ) -> list[MemoryHit]:
         """Top-`k` own lessons learned strictly before `as_of_day`, best first."""
+        return self._ranked(
+            query,
+            k,
+            regime,
+            use_regime,
+            MemoryRow.experiment_agent_id == experiment_agent_id,
+            MemoryRow.day < as_of_day,
+        )
+
+    def browse_search(
+        self,
+        experiment_agent_ids: Sequence[uuid.UUID],
+        query: str,
+        *,
+        regime: Regime | None = None,
+        k: int = BROWSE_SEARCH_K,
+    ) -> list[MemoryHit]:
+        """Top-`k` lessons of these agents for the memory screen, ranked like `search`.
+
+        A read for people, as `browse`: no `as_of_day` cut-off, and `regime` is a filter, not
+        a bonus (every remaining lesson would get it). Raises `EmbeddingUnavailableError`
+        when the query cannot be embedded; the caller then falls back to `browse`."""
+        where: list[ColumnElement[bool]] = [MemoryRow.experiment_agent_id.in_(experiment_agent_ids)]
+        if regime is not None:
+            where.append(MemoryRow.regime == regime)
+        return self._ranked(query, k, Regime.SIDEWAYS, False, *where)
+
+    def _ranked(
+        self,
+        query: str,
+        k: int,
+        regime: Regime,
+        use_regime: bool,
+        *where: ColumnElement[bool],
+    ) -> list[MemoryHit]:
+        """Hybrid ranking (`fuse_scores`) of every lesson matching `where`, best `k` first."""
         if k <= 0:
             raise ValueError("k must be positive")
         query_vec = self.embedder.embed([query])[0]
@@ -183,10 +220,7 @@ class MemoryStore:
                 MemoryRow.importance,
                 distance.label("distance"),
                 text_rank.label("text_rank"),
-            ).where(
-                MemoryRow.experiment_agent_id == experiment_agent_id,
-                MemoryRow.day < as_of_day,
-            )
+            ).where(*where)
         ).all()
         candidates = [
             Candidate(
@@ -218,7 +252,9 @@ class MemoryStore:
         contains: str | None = None,
     ) -> list[MemoryRow]:
         """Lessons for the memory screen, most important first. Unlike `search` this is a read
-        for people, not for an agent's decision: no embedding and no `as_of_day` cut-off."""
+        for people, not for an agent's decision: no embedding and no `as_of_day` cut-off.
+        `contains` is a plain substring filter: the screen's search when no embedder answers
+        (`browse_search` otherwise)."""
         query = select(MemoryRow).where(MemoryRow.experiment_agent_id.in_(experiment_agent_ids))
         if regime is not None:
             query = query.where(MemoryRow.regime == regime)

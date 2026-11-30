@@ -76,7 +76,7 @@ export default function AgentPage() {
         .findIndex((m) => m.agentId === agent.id) + 1 || null
     : null
   const nameOf = (aid: string) => agents.data?.find((a) => a.id === aid)?.name ?? aid
-  const memoryById = new Map(memories.data?.map((m) => [m.id, m]))
+  const memoryById = new Map(memories.data?.items.map((m) => [m.id, m]))
   const messageById = new Map(forum.data?.messages.map((m) => [m.id, m]))
   const pageItems = decisions.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
   const pages = Math.ceil(decisions.length / PAGE_SIZE)
@@ -232,7 +232,7 @@ export default function AgentPage() {
             <Card>
               <CardHeader
                 title="Hafıza"
-                description={`${memories.data?.length ?? 0} kabul edilmiş ders`}
+                description={`${memories.data?.items.length ?? 0} kabul edilmiş ders`}
               />
               <div
                 role="region"
@@ -241,7 +241,7 @@ export default function AgentPage() {
                 className="max-h-96 overflow-y-auto rounded-lg pr-1"
               >
                 <ul className="space-y-2">
-                  {memories.data?.slice(0, 20).map((m) => (
+                  {memories.data?.items.slice(0, 20).map((m) => (
                     <li
                       key={m.id}
                       className="rounded-lg border border-border/70 bg-white/[0.03] p-2.5 text-xs leading-relaxed"

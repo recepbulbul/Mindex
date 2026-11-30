@@ -857,7 +857,8 @@ export const handlers = [
           (!q || x.lesson.toLocaleLowerCase('tr').includes(q)),
       )
       .sort((a, b) => b.importance - a.importance)
-    return HttpResponse.json(items)
+    // The mock has no embeddings: a query is always the substring fallback.
+    return HttpResponse.json(items, { headers: q ? { 'X-Search-Mode': 'text' } : {} })
   }),
 
   http.get(`${API}/experiments/:id/forum`, async ({ params }) => {

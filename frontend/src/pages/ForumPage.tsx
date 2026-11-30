@@ -394,17 +394,20 @@ function MemoryView({ id }: { id: string }) {
         <ErrorState error={memories.error} />
       ) : !memories.data ? (
         <Skeleton className="h-64" />
-      ) : memories.data.length === 0 ? (
+      ) : memories.data.items.length === 0 ? (
         <EmptyState icon={<BrainCircuit />} title="Eşleşen ders yok">
           Filtreleri gevşetin. C0 koşulunda hafıza kapalıdır.
         </EmptyState>
       ) : (
         <>
           <p className="mb-3 eyebrow" aria-live="polite">
-            {memories.data.length} ders
+            {memories.data.items.length} ders
+            {memories.data.searchMode === 'hybrid' && ' · ilgiye göre sıralı (anlam + metin)'}
+            {memories.data.searchMode === 'text' &&
+              ' · yalnızca metin eşleşmesi (anlam araması kullanılamıyor)'}
           </p>
           <ul className="grid gap-3 md:grid-cols-2">
-            {memories.data.slice(0, 60).map((m) => (
+            {memories.data.items.slice(0, 60).map((m) => (
               <li
                 key={m.id}
                 className="flex flex-col rounded-lg border border-border/70 bg-white/[0.03] p-3.5 text-sm transition-colors hover:border-border-strong"
