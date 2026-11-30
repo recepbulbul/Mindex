@@ -67,14 +67,14 @@ Son sütundaki isterler [belge dizinindeki](README.md#isterler) GitHub issue'lar
 |---|---|---|---|---|---|---|
 | UC1 | Kayıt / giriş | Araştırmacı, İzleyici | — | E-posta + parola → JWT | Hatalı parola → 401, 5 denemede hız sınırı (429) | F1, NF3 |
 | UC2 | Deney oluştur | Araştırmacı | Giriş yapılmış, rol `researcher` | Varlık, dönem, ajan seti, koşul (C0–C3), seed, komisyon seç → kaydet | Seçilen dönem mühürlü test penceresiyle çakışırsa uyarı; geçersiz form → alan hatası | F2 |
-| UC3 | Deneyi başlat / duraklat | Araştırmacı | Deney `draft` veya `paused` | Kuyruğa (Redis Streams) yazılır → işçi simülasyonu yürütür | İşçi çökerse checkpoint'ten devam | F3, F4, NF2 |
+| UC3 | Deneyi başlat / duraklat | Araştırmacı | Deney `draft` veya `failed` (duraklatma henüz uygulanmadı; canlı deney durdurulabilir) | Kuyruğa yazılır (tasarımda Redis Streams, şimdilik süreç içi kuyruk) → koşucu simülasyonu yürütür | Süreç kapanırsa checkpoint'ten devam; LLM sunucusuna ulaşılamazsa deney `failed` olur, yeniden başlatılınca checkpoint'ten sürer | F3, F4, NF2 |
 | UC4 | YAML dışa aktar | Araştırmacı | Deney mevcut | Yapılandırma YAML olarak indirilir | — | F2, NF5 |
 | UC5 | Canlı ekranı izle | Herkes | Deney `running` | Mum grafiği, işlem işaretleri, lider tablosu WebSocket ile akar | Bağlantı kopar → istemci otomatik yeniden bağlanır | F5, NF1 |
 | UC6 | Ajan detayı | Herkes | — | Portföy geçmişi, karar gerekçesi, kullanılan anılar, forum mesajları, güven skorları | — | F6 |
 | UC7 | Forum / hafıza ara | Herkes | — | Mesaj akışı, güven grafiği; dersleri rejime göre filtrele, hibrit arama | — | F7 |
 | UC8 | Rapor al | Herkes | Deney `completed` | Sharpe, MDD, getiri, sürü korelasyonu; koşul karşılaştırma; CSV/PDF | — | F8 |
 | UC9–10 | MCP araçları | Dış LLM ajanı | MCP token'ı | `get_market_data`, `get_portfolio`, `place_order` | Başka ajanın portföyüne erişim → 403 | F9, NF3 |
-| UC11 | Karar ver | Zamanlayıcı → LLM ajanı | Gün kapanışı | Gözlem → hafıza → forum → JSON karar | Bozuk JSON → 2 yeniden deneme → pozisyonu koru | NF2 |
+| UC11 | Karar ver | Zamanlayıcı → LLM ajanı | Gün kapanışı | Gözlem → hafıza → forum → JSON karar | Bozuk JSON → 2 yeniden deneme → pozisyonu koru; LLM'e ulaşılamıyor → koşu durur (`failed`) | NF2 |
 | UC12 | Post-mortem | LLM ajanı | Pozisyon kapandı | Karşı-olgusal PnL tablosu → ders → tutarlılık kontrolü → pgvector | Tabloyla çelişen ders reddedilir | — |
 
 UC11 ve UC12'nin adım adım işleyişi [Akış 2](03-flows.md#akış-2--llm-ajan-karar-döngüsü-nf2-nf3) ve [AI pipeline](04-ai-pipeline.md) belgelerindedir. Karşı-olgusal PnL tablosu, "bu işleme hiç girmeseydim / yarısıyla girseydim / zarar-kes koysaydım kâr-zararım (PnL) ne olurdu?" sorularının sayısal cevabıdır; pgvector, kabul edilen derslerin saklandığı vektör veritabanıdır.

@@ -129,7 +129,7 @@ Belgelerdeki diyagramlar [Mermaid](https://mermaid.js.org/) ile yazılmıştır;
 | **Q4_K_M** | Modelin 4 bitlik sıkıştırılmış (nicemlenmiş) sürümü; 8 GB ekran kartı belleğine sığması için. |
 | **Prompt** | LLM'e verilen girdi metni. Sürümü (`decision-v1` gibi) kaydedilir ki sonuçlar tekrarlanabilsin. |
 | **JSON şeması ile kısıtlı üretim** | LLM'in yalnızca önceden tanımlı yapıya uyan bir JSON yanıt üretmeye zorlanması; bozuk yanıt riskini azaltır. |
-| **Düşünme modu** | Modelin cevap vermeden önce uzun bir iç akıl yürütme metni ürettiği mod. Karar adımında hız için kapalıdır, ders yazarken açıktır. |
+| **Düşünme modu** | Modelin cevap vermeden önce uzun bir iç akıl yürütme metni ürettiği mod. Karar adımında hız için kapalıdır; ders (post-mortem) adımı da şimdilik aynı istemciyle, kapalı çalışır. |
 | **Post-mortem** | Bir pozisyon kapandıktan sonra yapılan değerlendirme: "Ne oldu, başka ne yapabilirdim?" |
 | **Karşı-olgusal (counterfactual) PnL** | "Bu işleme hiç girmeseydim / yarısıyla girseydim / zarar-kes koysaydım ne olurdu?" sorularının sayısal cevaplarını içeren tablo. LLM dersini bu tabloya dayanarak yazar. |
 | **Hafıza** | Ajanın kabul edilmiş derslerinin saklandığı, anlam benzerliğiyle aranabilen veritabanı (pgvector). |
