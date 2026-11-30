@@ -800,8 +800,8 @@ def test_ticks_carry_live_prices_and_equity_at_most_four_a_second(
     books = cast(dict[str, Any], rec["checkpoint"])["books"]
     expected = {
         slug: round(
-            b["cash"] + b["holdings"].get("BTC", 0) * 300.0
-            + b["holdings"].get("ETH", 0) * close_of(ETH, TODAY),
+            b["cash"] + dict(b["holdings"]).get("BTC", 0) * 300.0
+            + dict(b["holdings"]).get("ETH", 0) * close_of(ETH, TODAY),
             2,
         )
         for slug, b in books.items()
