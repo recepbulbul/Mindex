@@ -21,6 +21,8 @@ Belgeler birbirinin üzerine kurulur. İlk okumada şu sırayı öneririz:
 7. **[Veri hattı, simülatör ve baseline](08-data-pipeline-baseline.md)** — İlk çalışan kod ve ilk ölçüm sonuçları (hedeflerin hangisi tuttu, hangisi tutmadı).
 8. **[Arayüz tasarım sistemi](09-design-system.md)** — Arayüzün görsel kuralları.
 
+Sistemi kurup çalıştırmak istiyorsanız tasarım belgelerini beklemeden **[kullanım kılavuzuna](kullanim-kilavuzu.md)** geçin: kurulum, veri, yerel LLM, çalışma koşturma, arayüz sayfaları ve sorun giderme.
+
 Yalnızca sonuçları merak ediyorsanız doğrudan 8. belgenin [sonuçlar bölümüne](08-data-pipeline-baseline.md#sonuclar) gidebilirsiniz.
 
 ## Belge haritası
@@ -37,6 +39,7 @@ Yalnızca sonuçları merak ediyorsanız doğrudan 8. belgenin [sonuçlar bölü
 | 7 | [Teknoloji yığını](07-tech-stack.md) | Kullanılan kütüphane ve araçlar, seçim gerekçeleri ve hangi iş paketinde devreye girdikleri | Yeni geliştirici, hoca | İP2 |
 | 8 | [Veri hattı, simülatör ve baseline](08-data-pipeline-baseline.md) | Gerçek veriyle çalışan ilk kod, LLM hız ölçümü ve ilk metriklerin hedeflerle karşılaştırılması | Hoca (sonuçlar), geliştirici (komutlar) | İP3 |
 | 9 | [Arayüz tasarım sistemi](09-design-system.md) | Renkler, yazı tipleri, bileşenler ve erişilebilirlik kuralları | Frontend geliştiricisi | İP2–İP3 |
+| — | [Kullanım kılavuzu](kullanim-kilavuzu.md) | Kurulumdan çalışma koşturmaya adım adım komutlar, arayüz sayfaları, MCP, canlı mod, sorun giderme | Sistemi kullanacak ya da sonuçları yeniden üretecek herkes | İP10 |
 
 <a id="isterler"></a>
 
@@ -129,7 +132,7 @@ Belgelerdeki diyagramlar [Mermaid](https://mermaid.js.org/) ile yazılmıştır;
 | **Q4_K_M** | Modelin 4 bitlik sıkıştırılmış (nicemlenmiş) sürümü; 8 GB ekran kartı belleğine sığması için. |
 | **Prompt** | LLM'e verilen girdi metni. Sürümü (`decision-v1` gibi) kaydedilir ki sonuçlar tekrarlanabilsin. |
 | **JSON şeması ile kısıtlı üretim** | LLM'in yalnızca önceden tanımlı yapıya uyan bir JSON yanıt üretmeye zorlanması; bozuk yanıt riskini azaltır. |
-| **Düşünme modu** | Modelin cevap vermeden önce uzun bir iç akıl yürütme metni ürettiği mod. Karar adımında hız için kapalıdır, ders yazarken açıktır. |
+| **Düşünme modu** | Modelin cevap vermeden önce uzun bir iç akıl yürütme metni ürettiği mod. Karar adımında hız için kapalıdır; ders (post-mortem) adımı da şimdilik aynı istemciyle, kapalı çalışır. |
 | **Post-mortem** | Bir pozisyon kapandıktan sonra yapılan değerlendirme: "Ne oldu, başka ne yapabilirdim?" |
 | **Karşı-olgusal (counterfactual) PnL** | "Bu işleme hiç girmeseydim / yarısıyla girseydim / zarar-kes koysaydım ne olurdu?" sorularının sayısal cevaplarını içeren tablo. LLM dersini bu tabloya dayanarak yazar. |
 | **Hafıza** | Ajanın kabul edilmiş derslerinin saklandığı, anlam benzerliğiyle aranabilen veritabanı (pgvector). |

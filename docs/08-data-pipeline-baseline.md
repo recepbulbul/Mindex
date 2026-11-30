@@ -117,7 +117,7 @@ Kimlikler ve parametreler prototipteki ajanlarla aynıdır (`frontend/src/mocks/
 
 1. **Gözlem:** Her varlık için son 30 günlük getiriler (%), 7 ve 30 günlük getiri, 30 günlük yıllık volatilite, kapanışın MA(10) ve MA(30)'a uzaklığı, funding oranı; ayrıca Fear & Greed ve mevcut portföy ağırlıkları. Varlık adları ve tarihler anonimdir.
 2. **Çağrı:** llama.cpp `llama-server`'ın OpenAI uyumlu `/chat/completions` ucu kullanılır. `temperature = 0`, sabit seed, `enable_thinking = false` ve anonim varlık kodlarıyla sınırlanmış JSON şeması gönderilir (ADR-4). Prompt sürümü `decision-v1`'dir (NF5).
-3. **Doğrulama:** Gelen yanıt gerçek varlık adlarına geri çevrilir ve P1'deki `decide_with_retries` ile doğrulanır. Bozuk JSON, şema ihlali, zaman aşımı ve bağlantı hatası başarısız deneme sayılır; 1 + 2 denemeden sonra pozisyon korunur.
+3. **Doğrulama:** Gelen yanıt gerçek varlık adlarına geri çevrilir ve P1'deki `decide_with_retries` ile doğrulanır. Bozuk JSON, şema ihlali ve portföy kuralı ihlali başarısız deneme sayılır; 1 + 2 denemeden sonra pozisyon korunur (`held_position`). Zaman aşımı ve bağlantı hatası deneme sayılmaz: `LLMUnavailableError` yükselir, `mindex baseline --llm` hata mesajıyla çıkar, deney koşucusunda ise koşu `failed` olur ve yeniden başlatılınca checkpoint'ten sürer ([Akış 2](03-flows.md#akış-2--llm-ajan-karar-döngüsü-nf2-nf3)).
 4. **Kişilikler:** `momentum`, `mean-reversion`, `sentiment`, `risk-averse` tanımlıdır. P3'te yalnızca `momentum` koşulur; dördü birlikte P6'da devreye girer.
 
 Bu iş paketinin dışında kalanlar: hafıza (P5), forum (P6), PydanticAI'ye geçiş ve Langfuse izleri (P6), yanıt önbelleği (P6).
@@ -216,7 +216,7 @@ C0 baseline'ı (bölüm 6) iki şey gösterdi: ajan her gün işlem yapıyor, ve
 | C0 | Hafıza yok. `decision-v2`'yi dersler olmadan koşar, böylece C0 → C1 farkı yalnızca hafızadan gelir. |
 | C1 | Karar öncesi ajanın **kendi** en alakalı 3 dersi prompt'a girer (rejim bonusuyla). |
 | C1′ (`C1_NO_REGIME`) | C1 ile aynı, ama rejim hiçbir yerde yok: ne sıralama bonusunda ne de arama sorgusunda (sorgudaki rejim kelimesi benzerlik sıralamasını değiştirirdi). |
-| C2, C3 | LLM ajanlarıyla hâlâ 422: forum İP6'da. |
+| C2, C3 | P5'te LLM ajanlarıyla 422 veriyordu. İP6'dan beri forumla koşar ve `decision-v4` ister ([Güven ağırlıklı forum](04-ai-pipeline.md#güven-ağırlıklı-forum-c2c3)). |
 | Post-mortem | Bir pozisyon kapanınca (`postmortem-v1`) ders yazılır, sayısal tutarlılık denetiminden geçerse `MemoryStore.add` ile kaydedilir. Ders, kapanış gününün tarihini taşır. |
 | Look-ahead | Karar günü `t` için yalnızca `day < t` dersler döner (SQL'de). Bu gün yazılan ders yarın görünür, bugün görünmez; koşucu düzeyinde testle kanıtlıdır. |
 | Sürdürme (NF2) | Dersler günün işlemiyle birlikte yazılır; yarıda kesilip sürdürülen koşu, kesintisiz koşuyla aynı dersleri ve kararları üretir. Post-mortem sırasında LLM ulaşılamazsa koşu durur (eksik ders sessizce atlanmaz). |
