@@ -575,7 +575,6 @@ def test_start_rules(
 @pytest.mark.parametrize(
     ("over", "field"),
     [
-        ({"agentIds": ["mcp-guest", "equal-weight"]}, "agentIds"),
         ({"agentIds": ["buy-hold-btc", "ma-cross"], "assets": ["ETH"]}, "agentIds"),
     ],
 )
@@ -989,8 +988,8 @@ def test_agents_say_which_ones_this_server_can_run(
         return {a["id"]: a["available"] for a in api.get("/api/agents", headers=viewer).json()}
 
     got = availability()
-    assert (got["ppo"], got["mcp-guest"]) == (False, False)  # no trained model; MCP not yet
-    assert all(v for k, v in got.items() if k not in {"ppo", "mcp-guest"})
+    assert got["ppo"] is False  # no trained model
+    assert all(v for k, v in got.items() if k != "ppo")
     with_model = settings.model_copy(update={"ppo_model_dir": Path("models/seed-1")})
     cast(FastAPI, api.app).dependency_overrides[get_settings] = lambda: with_model
     assert availability()["ppo"] is True

@@ -279,9 +279,6 @@ function addDraft(config: ExperimentCreate, request: Request): Experiment {
 function runnableErrors(exp: Experiment): Record<string, string> | null {
   const fields: Record<string, string> = {}
   const problems = exp.agentIds.flatMap((id) => {
-    const agent = AGENTS.find((a) => a.id === id)
-    if (agent?.kind === 'external')
-      return [`${id}: dış (MCP) ajanlar koşucuda henüz desteklenmiyor`]
     if (id === 'buy-hold-btc' && !exp.assets.includes('BTC'))
       return [`${id}: varlıklarda BTC olmalı`]
     return []
@@ -416,6 +413,9 @@ let studies: (Study & { owner: string })[] = []
 const STUDY_NOT_FOUND = 'Çalışma bulunamadı.'
 const STUDY_NOT_OWNER = 'Bu çalışma başka bir araştırmacıya ait; yalnızca sahibi başlatabilir.'
 const NEEDS_LLM = 'Çalışma en az bir LLM ajanı ister: karşılaştırma LLM ajanlarının üzerinedir.'
+const NO_GUESTS =
+  'Çalışmaya dış (MCP) ajan eklenemez: koşullar aynı ajanlarla tekrarlanabilir biçimde ' +
+  'karşılaştırılır, dış ajanın emirleri ise gerçek zamana bağlıdır.'
 const DIFFERENCE_PAIRS: [Condition, Condition][] = [
   ['C1', 'C0'],
   ['C1', 'C1_NO_REGIME'],
@@ -590,6 +590,8 @@ const studyHandlers = [
     if ('fields' in checked) return error(422, INVALID_CONFIG, checked.fields)
     if (!body.agentIds.some((id) => LLM_AGENT_IDS.includes(id)))
       return error(422, INVALID_CONFIG, { agentIds: NEEDS_LLM })
+    if (body.agentIds.some((id) => AGENTS.find((a) => a.id === id)?.kind === 'external'))
+      return error(422, INVALID_CONFIG, { agentIds: NO_GUESTS })
     // Only the agents and the mode decide, and they are the same for every run.
     const notRunnable = runnableErrors({ ...checked.data, id: '', status: 'draft' } as Experiment)
     if (notRunnable)

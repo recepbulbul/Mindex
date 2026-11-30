@@ -125,6 +125,15 @@ Tabloları oluşturan SQL komutları (DDL): [`db/schema.sql`](db/schema.sql). T�
 | cash | numeric(20,2) | H | ≥ 0 | |
 | holdings | jsonb | H | | `{"BTC": 0.12, …}` adet cinsinden |
 
+## guest_orders
+MCP misafir ajanının kayıtlı bir deneyde verdiği emirler (F9). `place_order` yazar, koşucu o günün kararını verirken okur ([ayrıntı](02-architecture.md#mcp-sunucusu-f9-nf3)).
+
+| Alan | Tip | Boş? | Kısıt | Açıklama |
+|---|---|:-:|---|---|
+| experiment_agent_id, day | uuid, date | H | PK; FK, CASCADE | Emrin ajanı ve karar günü; aynı gün yeni emir eskisinin yerine geçer |
+| decision | jsonb | H | | Doğrulanmış `Decision`: `allocations`, `confidence`, `rationale` |
+| created_at | timestamptz | H | varsayılan `now()` | Emrin (son) verildiği an |
+
 ## memories
 | Alan | Tip | Boş? | Kısıt | Açıklama |
 |---|---|:-:|---|---|

@@ -10,6 +10,7 @@
 --   * memories.day            : dersin öğrenildiği gün; geri çağırma yalnızca öncekileri döner
 --   * prices                  : yalnızca canlı modun kapanan günlük mumları (1 Ekim 2026 ve
 --                               sonrası); replay Parquet anlık görüntülerinden okur
+--   * guest_orders            : MCP misafir ajanının bir karar günü için verdiği emir (F9)
 --   * kısıt adları adlandırma kuralına uyar (ck_<tablo>_<ad>, fk_..., pk_<tablo>)
 --
 -- Görsel karşılığı : docs/05-er-diagram.md (tablolar arası ilişkiler)
@@ -148,6 +149,14 @@ CREATE TABLE portfolio_snapshots (
     equity              numeric(20, 2) NOT NULL CHECK (equity >= 0),
     cash                numeric(20, 2) NOT NULL CHECK (cash >= 0),
     holdings            jsonb NOT NULL,                      -- {"BTC": 0.12}
+    PRIMARY KEY (experiment_agent_id, day)
+);
+
+CREATE TABLE guest_orders (
+    experiment_agent_id uuid NOT NULL REFERENCES experiment_agents (id) ON DELETE CASCADE,
+    day                 date NOT NULL,                       -- emrin verildiği karar günü
+    decision            jsonb NOT NULL,                      -- doğrulanmış Decision
+    created_at          timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (experiment_agent_id, day)
 );
 

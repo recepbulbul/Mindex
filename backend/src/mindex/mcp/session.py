@@ -9,8 +9,7 @@ Orders execute with `Simulator.step`, i.e. exactly like every other agent's deci
 decided at the close of `t`, filled at the open of `t+1`.
 
 It lives in memory and is not an experiment: nothing is written to the database and a
-restart starts over. Taking part in a recorded experiment is the runner's job (not built
-yet, see docs/02-architecture.md).
+restart starts over. A guest's seat in a recorded experiment is `mindex.mcp.experiment`.
 """
 
 import time

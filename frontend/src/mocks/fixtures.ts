@@ -39,7 +39,7 @@ export const AGENTS: Agent[] = [
     name: 'MCP misafir ajanı',
     kind: 'external',
     persona: 'MCP sunucusu üzerinden katılan dış LLM ajanı.',
-    available: false, // the runner cannot run MCP guests yet (as the backend says)
+    available: true,
   },
 ]
 

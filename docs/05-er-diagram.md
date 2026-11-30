@@ -28,6 +28,7 @@ erDiagram
     experiment_agents ||--o{ trust_scores : "güvenilen"
     experiments ||--o{ portfolio_snapshots : "kaydeder"
     experiment_agents ||--o{ portfolio_snapshots : "sahip"
+    experiment_agents ||--o{ guest_orders : "emir verir"
     prices }o--|| assets : "ait"
 
     users {
@@ -142,6 +143,12 @@ erDiagram
         numeric cash
         jsonb holdings
     }
+    guest_orders {
+        uuid experiment_agent_id PK,FK
+        date day PK
+        jsonb decision
+        timestamptz created_at
+    }
     assets {
         text symbol PK
         text quote
@@ -177,6 +184,7 @@ Aşağıdaki maddelerde geçen terimler: UUID rastgele üretilen 128 bitlik kiml
 - **Hibrit arama**: `memories.embedding` üzerinde HNSW (cosine), `lesson_tsv` üzerinde GIN; sonuçlar Reciprocal Rank Fusion ile birleşir.
 - **`prices`** yalnızca canlı modun kapanmış günlük mumlarını tutar (İP7); replay deneyleri tekrarlanabilirlik için sürümlü Parquet anlık görüntülerinden okur.
 - **`portfolio_snapshots`** gün bazlı checkpoint görevi de görür (NF2).
+- **`guest_orders`** MCP misafir ajanının bir karar günü için verdiği emri tutar (F9); koşucu o günü işlerken okur ve `decisions`'a karar olarak yazar. Emir ayrı tabloda durur, çünkü MCP sunucusu ile koşucu ayrı süreçlerdir ve yarıda kalan gün kayıtlı emirle yeniden işlenir.
 
 ---
 
