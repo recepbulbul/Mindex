@@ -19,6 +19,9 @@ DEFAULT_COMMISSION = 0.001  # 0.1 % per trade
 DEFAULT_SLIPPAGE_BPS = 5.0
 DEFAULT_INITIAL_CASH = 10_000.0
 MIN_TRADE_FRACTION = 0.001  # trades under 0.1 % of equity are skipped (no fee churn on drift)
+# A fill below this cannot be stored: `trades.quantity` is numeric(28, 10) with CHECK > 0.
+# The fraction above does not guard it once a collapse leaves a book worth under a cent.
+MIN_FILL_QUANTITY = 1e-9
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +95,7 @@ def rebalance(
         if delta < -min_trade:
             price = prices[asset] * (1 - costs.slippage)
             qty = min(holdings.get(asset, 0.0), -delta / prices[asset])
-            if qty <= 0:
+            if qty < MIN_FILL_QUANTITY:
                 continue
             fee = qty * price * costs.commission_rate
             cash += qty * price - fee
@@ -110,6 +113,8 @@ def rebalance(
         if delta * scale <= min_trade:
             continue
         qty = delta * scale / prices[asset]
+        if qty < MIN_FILL_QUANTITY:
+            continue
         fee = qty * price * costs.commission_rate
         cash -= qty * price + fee
         holdings[asset] = holdings.get(asset, 0.0) + qty

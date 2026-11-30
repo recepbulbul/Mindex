@@ -13,6 +13,7 @@ from mindex.api.security import InvalidTokenError, decode_token
 from mindex.config import Settings, get_settings
 from mindex.db.models import User, UserRole
 from mindex.db.session import get_session
+from mindex.memory.embedder import Embedder
 from mindex.services.runner import JobQueue
 
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -79,6 +80,15 @@ def get_job_queue(request: Request) -> JobQueue:
 
 
 JobQueueDep = Annotated[JobQueue, Depends(get_job_queue)]
+
+
+def get_embedder(request: Request) -> Embedder | None:
+    """The embedder `create_server_app` sets for the memory screen's hybrid search; plain
+    `create_app()` (tests, tools) has none and the search is a substring match."""
+    return cast(Embedder | None, getattr(request.app.state, "embedder", None))
+
+
+EmbedderDep = Annotated[Embedder | None, Depends(get_embedder)]
 
 
 TOO_MANY_REQUESTS = "Çok fazla deneme. Biraz sonra tekrar deneyin."
