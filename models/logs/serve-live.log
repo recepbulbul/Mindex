@@ -1,0 +1,21 @@
+INFO:     Started server process [23152]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:61630 - "GET /api/health HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+INFO:     127.0.0.1:61631 - "POST /api/auth/login HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+INFO:     127.0.0.1:61633 - "POST /api/experiments HTTP/1.1" 201 Created
+INFO:     127.0.0.1:61634 - "POST /api/experiments/5b5fc916-23d4-4f07-859c-147e4c0ab459/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61638 - "WebSocket /api/ws/experiments/5b5fc916-23d4-4f07-859c-147e4c0ab459" [accepted]
+INFO:     connection open
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+2026-11-30T19:26:35.498760Z [info     ] experiment_running             day=31 experiment_id=5b5fc916-23d4-4f07-859c-147e4c0ab459
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+INFO:     127.0.0.1:61746 - "GET /api/experiments/5b5fc916-23d4-4f07-859c-147e4c0ab459 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61747 - "GET /api/experiments/5b5fc916-23d4-4f07-859c-147e4c0ab459/timeline HTTP/1.1" 200 OK

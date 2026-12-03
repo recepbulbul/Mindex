@@ -1,0 +1,15 @@
+
+Karşılaştırma (tam; 181 gün, blok 6, 2000 yeniden örnekleme)
+koşul          koşu  Sharpe  %95 GA             MDD     getiri  sürü   ders  hata
+C0                1   -2.50  [ -4.74,  -0.22]   52.5%  -46.6%  0.17  -     0/0/15
+C1                1   -2.40  [ -4.58,  -0.11]   50.3%  -44.6%  0.21  83%   0/0/27
+C1_NO_REGIME      1   -2.58  [ -4.69,  -0.41]   53.0%  -47.9%  0.22  78%   0/0/21
+C2                1   -2.47  [ -4.62,  -0.30]   49.9%  -44.0%  0.29  76%   0/0/18
+C3                1   -2.80  [ -5.00,  -0.56]   56.1%  -50.5%  0.31  81%   0/0/12
+forum filtresi: forum-filter-v3
+hata: başarısız karar denemeleri (geçersiz JSON / şema ihlali / portföy kuralı)
+C1 - C0: fark Sharpe +0.10 [-0.55, +0.75]
+C1 - C1_NO_REGIME: fark Sharpe +0.18 [-0.31, +0.75]
+C2 - C1: fark Sharpe -0.07 [-0.73, +0.60]
+C3 - C2: fark Sharpe -0.33 [-0.89, +0.26]
+C3 - C0: fark Sharpe -0.29 [-1.01, +0.41]

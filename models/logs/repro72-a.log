@@ -1,0 +1,552 @@
+C1 2a367d2e-5478-46aa-b940-9ee13ea202cc @ 8080 []
+Traceback (most recent call last):
+  File "C:\Users\Renicames\Desktop\Okul\Mindex\models\repro72.py", line 35, in <module>
+    ExperimentRunner(sessions, settings)(run.experiment_id)
+  File "C:\Users\Renicames\Desktop\Okul\Mindex\backend\src\mindex\services\runner.py", line 546, in __call__
+    self.run(experiment_id)
+  File "C:\Users\Renicames\Desktop\Okul\Mindex\backend\src\mindex\services\runner.py", line 556, in run
+    with self.claim(experiment_id) as claimed:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Renicames\AppData\Local\Programs\Python\Python312\Lib\contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "C:\Users\Renicames\Desktop\Okul\Mindex\backend\src\mindex\services\runner.py", line 578, in claim
+    key = int.from_bytes(experiment_id.bytes[:8], "big", signed=True)
+                         ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'bytes'
+C1 2a367d2e-5478-46aa-b940-9ee13ea202cc @ 8080 []
+2026-11-30 20:29:17 [info     ] experiment_running             day=31 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc
+2026-11-30 20:29:31 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=0 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:29:45 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=0 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:29:57 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=0 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:30:11 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=0 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:30:23 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=1 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:30:31 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=1 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:30:43 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=1 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:30:59 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=1 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:31:14 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=2 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:31:30 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=2 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:31:49 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=2 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:32:04 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=2 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:32:34 [info     ] llm_decision                   agent=llm-momentum attempts=3 day=3 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:32:51 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=3 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:33:05 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=3 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:33:21 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=3 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:33:57 [info     ] llm_decision                   agent=llm-momentum attempts=3 day=4 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:34:16 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=4 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:34:31 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=4 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:34:43 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=4 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:34:57 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=5 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:35:12 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=5 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:35:30 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=5 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:35:46 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=5 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:36:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=6 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:36:14 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=6 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:36:22 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=6 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:36:36 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=6 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:36:53 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=7 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:37:12 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=7 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:37:27 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=7 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:37:45 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=7 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:37:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-10-09 prompt_version=postmortem-v1 reason=None
+2026-11-30 20:37:51 [info     ] postmortem_stats               accepted=True agent=llm-mean-reversion attempts=1 consistent_attempts=1 exit_day=2025-10-09 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 20:38:02 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=8 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:38:18 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=8 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:38:34 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=8 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:38:47 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=8 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:39:02 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=9 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:39:15 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=9 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:39:32 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=9 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:39:46 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=9 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:40:05 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=10 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:40:18 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=10 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:40:39 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=10 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:40:53 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=10 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:41:06 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=11 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:41:20 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=11 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:41:36 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=11 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:41:49 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=11 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:42:03 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=12 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:42:19 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=12 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:42:31 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=12 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:42:43 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=12 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:42:57 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=13 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:43:13 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=13 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:43:28 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=13 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:43:41 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=13 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:43:56 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=14 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:44:12 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=14 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:44:28 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=14 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:44:45 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=14 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:45:48 [info     ] llm_decision                   agent=llm-momentum attempts=3 day=15 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:46:05 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=15 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:46:24 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=15 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:46:43 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=15 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:47:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=16 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:47:16 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=16 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:47:34 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=16 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:47:49 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=16 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:48:01 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=17 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:48:19 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=17 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:48:57 [info     ] llm_decision                   agent=llm-sentiment attempts=3 day=17 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:49:13 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=17 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:49:29 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=18 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:49:47 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=18 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:50:38 [info     ] llm_decision                   agent=llm-sentiment attempts=3 day=18 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:50:57 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=18 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:51:15 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=19 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:51:34 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=19 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:51:48 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=19 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:52:02 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=19 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:52:18 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=20 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:52:33 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=20 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:52:46 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=20 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:52:56 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=20 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:53:14 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=21 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:53:30 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=21 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:53:48 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=21 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:54:03 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=21 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:54:17 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=22 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:54:30 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=22 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:55:05 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=22 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:55:22 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=22 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:55:38 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=23 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:55:59 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=23 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:56:17 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=23 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:56:31 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=23 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:56:45 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=24 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:56:59 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=24 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:57:15 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=24 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:57:30 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=24 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:57:45 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:58:00 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:58:17 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:58:24 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:58:35 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-10-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 20:58:37 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-10-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 20:58:41 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-10-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 20:58:43 [info     ] postmortem_stats               accepted=True agent=llm-mean-reversion attempts=1 consistent_attempts=1 exit_day=2025-10-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 20:58:56 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:59:14 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 20:59:31 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:59:45 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 20:59:52 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=27 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:00:10 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=27 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:00:26 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=27 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:00:40 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=27 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:00:46 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-10-29 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:00:48 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-10-29 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:01:05 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=28 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:01:22 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=28 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:01:37 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=28 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:01:46 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=28 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:02:01 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=29 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:02:21 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=29 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:02:36 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=29 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:02:51 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=29 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:03:04 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=30 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:03:17 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=30 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:03:28 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=30 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:03:44 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=30 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:04:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=31 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:04:17 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=31 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:04:35 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=31 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:04:51 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=31 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:05:08 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=32 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:05:24 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=32 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:05:37 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=32 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:05:45 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=32 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:06:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=33 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:06:18 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=33 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:06:31 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=33 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:06:40 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=33 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:06:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-04 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:06:51 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-11-04 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:07:04 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-04 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:07:06 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=2 consistent_attempts=1 exit_day=2025-11-04 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:07:13 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-04 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:07:15 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-11-04 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:07:31 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-04 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:07:33 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=2 consistent_attempts=1 exit_day=2025-11-04 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:07:46 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=34 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:08:02 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=34 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:08:20 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=34 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:08:36 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=34 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:08:47 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-05 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:08:49 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-05 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:09:00 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-05 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:09:02 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-05 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:09:09 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-05 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:09:11 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-05 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:09:18 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-05 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:09:20 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-05 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:09:32 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-05 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:09:34 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-05 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:09:43 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=35 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:10:00 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=35 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:10:09 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=35 failures=[] forum_reads=0 held_position=False lessons=1 posted=False prompt_version=decision-v4
+2026-11-30 21:10:23 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=35 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:10:33 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=36 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:10:47 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=36 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:10:59 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=36 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:11:16 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=36 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:11:20 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-07 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:11:22 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-07 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:11:29 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-07 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:11:31 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-07 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:11:38 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-07 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:11:40 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-07 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:11:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-07 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:11:51 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-07 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:12:04 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=37 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:12:21 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=37 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:12:34 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=37 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:12:43 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=37 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:12:59 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=38 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:13:16 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=38 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:13:34 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=38 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:13:44 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=38 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:14:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=39 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:14:17 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=39 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:14:33 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=39 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:14:50 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=39 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:14:57 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-10 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:14:59 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-10 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:15:06 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-10 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:15:08 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-10 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:15:17 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-10 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:15:19 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-10 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:15:25 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-10 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:15:27 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-10 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:15:34 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-10 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:15:36 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-10 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:15:47 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=40 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:15:59 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=40 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:16:12 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=40 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:16:26 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=40 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:16:33 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-11 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:16:35 [info     ] postmortem_stats               accepted=True agent=llm-mean-reversion attempts=1 consistent_attempts=1 exit_day=2025-11-11 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:16:49 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=41 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:17:05 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=41 failures=[] forum_reads=0 held_position=False lessons=2 posted=False prompt_version=decision-v4
+2026-11-30 21:17:20 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=41 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:17:32 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=41 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:17:47 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=42 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:18:02 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=42 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:18:18 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=42 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:18:33 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=42 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:18:49 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=43 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:19:03 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=43 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:19:14 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=43 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:19:25 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=43 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:19:40 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=44 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:19:59 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=44 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:20:16 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=44 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:20:31 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=44 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:20:39 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:20:41 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:21:00 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:21:02 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:21:19 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:21:21 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:21:28 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:21:30 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:21:47 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:21:49 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=2 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:21:57 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:21:59 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:22:34 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:22:37 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:22:43 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-15 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:22:45 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-15 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:22:58 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=45 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:23:13 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=45 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:23:31 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=45 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:23:46 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=45 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 21:24:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=46 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:24:16 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=46 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:24:30 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=46 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:24:42 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=46 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:24:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:24:51 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:24:57 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:24:59 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:07 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:09 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:16 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:18 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:27 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:29 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:35 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:37 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:44 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:47 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:25:55 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:25:57 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:26:04 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:26:06 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:26:12 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-17 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:26:14 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-11-17 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:26:27 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=47 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:26:41 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=47 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:26:50 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=47 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:26:56 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=47 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:27:08 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=48 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:27:23 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=48 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:27:37 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=48 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:27:51 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=48 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:28:02 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=49 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:28:18 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=49 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:28:32 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=49 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:28:40 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=49 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:28:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-20 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:28:51 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-20 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:28:59 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-20 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:29:01 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-20 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:29:09 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-20 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:29:11 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-20 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:29:22 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-20 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:29:24 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-20 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:29:32 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-20 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:29:34 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-20 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:29:48 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=50 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:29:57 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=50 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:30:12 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=50 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:30:23 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=50 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:30:35 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=51 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:30:49 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=51 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:30:59 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=51 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:31:08 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=51 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:31:18 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-22 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:31:20 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-22 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:31:31 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-11-22 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:31:33 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-11-22 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:31:42 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-22 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:31:44 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-22 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:31:50 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-22 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:31:52 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-22 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:32:07 [info     ] postmortem_lesson              accepted=True attempts=3 exit_day=2025-11-22 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:32:09 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=3 consistent_attempts=1 exit_day=2025-11-22 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=3
+2026-11-30 21:32:20 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=52 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:33:01 [info     ] llm_decision                   agent=llm-mean-reversion attempts=3 day=52 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:33:16 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=52 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:33:26 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=52 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:33:40 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=53 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:33:57 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=53 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:34:12 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=53 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:34:24 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=53 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:34:33 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-24 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:34:36 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-24 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:34:43 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-24 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:34:46 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-24 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:34:53 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-24 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:34:55 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-24 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:35:03 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-24 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:35:05 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-24 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:35:15 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-24 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:35:17 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-11-24 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:35:33 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=54 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:35:51 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=54 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:36:05 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=54 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:36:12 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=54 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:36:27 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=55 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:36:42 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=55 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:36:56 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=55 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:37:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=55 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:37:21 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=56 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:38:05 [info     ] llm_decision                   agent=llm-mean-reversion attempts=3 day=56 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:38:20 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=56 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:38:26 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=56 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:38:41 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=57 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:38:56 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=57 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:39:04 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=57 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:39:17 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=57 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:39:34 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=58 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:39:51 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=58 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:40:01 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=58 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:40:14 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=58 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:40:18 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-11-29 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:40:20 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-11-29 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:40:32 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=59 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:40:45 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=59 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:40:53 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=59 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:41:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=59 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:41:18 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=60 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:41:35 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=60 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:41:53 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=60 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:42:10 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=60 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:42:26 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=61 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:42:33 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=61 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:42:50 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=61 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:42:59 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=61 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:43:11 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-02 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:43:13 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-12-02 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:43:29 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-02 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:43:31 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-12-02 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:43:40 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-02 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:43:42 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-02 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:43:53 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-02 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:43:55 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=2 consistent_attempts=1 exit_day=2025-12-02 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 21:44:02 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-02 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:44:04 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-02 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:44:18 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=62 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:45:00 [info     ] llm_decision                   agent=llm-mean-reversion attempts=3 day=62 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:45:17 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=62 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:45:23 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=62 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:45:35 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=63 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:45:51 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=63 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:46:00 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=63 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:46:11 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=63 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:46:18 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-04 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:46:20 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-04 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:46:33 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=64 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:46:45 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=64 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:46:59 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=64 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:47:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=64 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:47:21 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=65 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:47:40 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=65 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:47:54 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=65 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:48:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=65 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:48:12 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-06 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:48:14 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-06 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:48:28 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=66 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:48:39 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=66 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:48:53 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=66 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:49:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=66 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:49:14 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-07 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:49:16 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-07 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:49:31 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=67 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:49:43 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=67 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:49:49 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=67 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:50:02 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=67 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:50:18 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=68 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:50:36 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=68 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:50:50 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=68 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:50:59 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=68 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:51:13 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=69 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:51:32 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=69 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:51:47 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=69 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:52:01 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=69 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:52:21 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=70 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:52:39 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=70 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:52:55 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=70 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:53:10 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=70 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:53:27 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=71 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:53:47 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=71 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:54:03 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=71 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:54:19 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=71 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:54:30 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=72 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:54:47 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=72 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:54:55 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=72 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:55:12 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=72 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:55:19 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-13 prompt_version=postmortem-v1 reason=None
+2026-11-30 21:55:21 [info     ] postmortem_stats               accepted=True agent=llm-risk-averse attempts=1 consistent_attempts=1 exit_day=2025-12-13 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 21:55:35 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=73 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:55:52 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=73 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:56:07 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=73 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:56:15 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=73 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:56:33 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=74 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:56:50 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=74 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:57:06 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=74 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:57:18 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=74 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:57:34 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=75 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:57:51 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=75 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:58:06 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=75 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:58:17 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=75 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:58:35 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=76 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:58:50 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=76 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:58:57 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=76 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:59:10 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=76 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:59:26 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=77 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:59:42 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=77 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 21:59:55 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=77 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:00:05 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=77 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:00:14 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-18 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:00:16 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-18 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:00:33 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-18 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:00:36 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=2 consistent_attempts=1 exit_day=2025-12-18 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 22:00:43 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-18 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:00:45 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-18 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:00:56 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-18 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:00:58 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=2 consistent_attempts=1 exit_day=2025-12-18 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 22:01:05 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-18 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:01:07 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-18 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:01:19 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=78 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:01:36 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=78 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:01:52 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=78 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:02:02 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=78 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:02:09 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-19 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:02:11 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-19 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:02:20 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-19 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:02:22 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-19 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:02:27 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-19 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:02:29 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-19 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:02:48 [info     ] postmortem_lesson              accepted=True attempts=3 exit_day=2025-12-19 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:02:50 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=3 consistent_attempts=1 exit_day=2025-12-19 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=3
+2026-11-30 22:03:08 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=79 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:03:27 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=79 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:03:41 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=79 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:03:54 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=79 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:04:10 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=80 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:04:18 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=80 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:04:32 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=80 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:04:42 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=80 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:04:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-21 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:04:52 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-21 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:04:59 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-21 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:05:01 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-21 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:05:09 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-21 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:05:11 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-21 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:05:19 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-21 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:05:21 [info     ] postmortem_stats               accepted=True agent=llm-sentiment attempts=1 consistent_attempts=1 exit_day=2025-12-21 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:05:35 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=81 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:05:50 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=81 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:06:05 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=81 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:06:15 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=81 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:06:30 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=82 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:06:47 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=82 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:07:04 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=82 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:07:16 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=82 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:07:34 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=83 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:07:50 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=83 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:08:09 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=83 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:08:15 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=83 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:08:26 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=84 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:08:40 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=84 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:08:52 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=84 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:09:04 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=84 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:09:20 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=85 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:09:38 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=85 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:09:56 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=85 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:10:11 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=85 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:10:18 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=86 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:10:35 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=86 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:10:47 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=86 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:10:59 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=86 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:11:08 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:11:10 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:11:24 [info     ] postmortem_lesson              accepted=True attempts=2 exit_day=2025-12-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:11:26 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=2 consistent_attempts=1 exit_day=2025-12-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=2
+2026-11-30 22:11:31 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:11:33 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:11:41 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:11:43 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:11:49 [info     ] postmortem_lesson              accepted=True attempts=1 exit_day=2025-12-27 prompt_version=postmortem-v1 reason=None
+2026-11-30 22:11:51 [info     ] postmortem_stats               accepted=True agent=llm-momentum attempts=1 consistent_attempts=1 exit_day=2025-12-27 experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc valid_attempts=1
+2026-11-30 22:12:00 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=87 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:12:16 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=87 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:12:27 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=87 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:12:37 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=87 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:12:56 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=88 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:13:13 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=88 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:13:26 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=88 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:13:40 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=88 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:13:56 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=89 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:14:12 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=89 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:14:29 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=89 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:14:47 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=89 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:15:03 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=90 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:15:21 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=90 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:15:38 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=90 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:15:53 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=90 failures=[] forum_reads=0 held_position=False lessons=3 posted=False prompt_version=decision-v4
+2026-11-30 22:15:54 [info     ] experiment_completed           experiment_id=2a367d2e-5478-46aa-b940-9ee13ea202cc
+bitti

@@ -1,0 +1,8 @@
+C0 5cde7c96-8ecf-4fb1-b28a-817db6aecf80 @ 8080 ['capture']
+2026-11-30 23:21:14 [info     ] experiment_running             day=56 experiment_id=5cde7c96-8ecf-4fb1-b28a-817db6aecf80
+2026-11-30 23:21:28 [info     ] llm_decision                   agent=llm-momentum attempts=3 day=25 failures=['portfolio_violation', 'portfolio_violation', 'portfolio_violation'] forum_reads=0 held_position=True lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 23:21:33 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 23:21:38 [info     ] llm_decision                   agent=llm-sentiment attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 23:21:42 [info     ] llm_decision                   agent=llm-risk-averse attempts=1 day=25 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 23:21:47 [info     ] llm_decision                   agent=llm-momentum attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4
+2026-11-30 23:21:52 [info     ] llm_decision                   agent=llm-mean-reversion attempts=1 day=26 failures=[] forum_reads=0 held_position=False lessons=0 posted=False prompt_version=decision-v4

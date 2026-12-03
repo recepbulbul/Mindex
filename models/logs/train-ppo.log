@@ -1,0 +1,13 @@
+{
+  "seed": 1,
+  "best": {
+    "timesteps": 61440,
+    "log_return": -0.4624963341801493,
+    "final_equity": 6297.097159097557,
+    "mean_turnover": 0.31877214101151324,
+    "days": 181
+  },
+  "files": {
+    "model.zip": "262fd2da039e0a72e473810005771968c1f1401ac97a1cfa8bd73979f112c447"
+  }
+}

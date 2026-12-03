@@ -1,0 +1,7 @@
+﻿=== start add53be4-7ff5-46c7-9a6d-cf8a55d40130 2026-12-01T00:28:38.7573892+03:00
+5 runs, 5 workers
+started C0 seed 1 @ 8080
+started C1 seed 1 @ 8090
+started C1_NO_REGIME seed 1 @ 8091
+started C2 seed 1 @ 8092
+started C3 seed 1 @ 8093

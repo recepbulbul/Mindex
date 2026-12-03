@@ -1,0 +1,22 @@
+INFO:     Started server process [30072]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62258 - "GET /api/health HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  return self._jws.encode(
+INFO:     127.0.0.1:60847 - "POST /api/auth/login HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+INFO:     127.0.0.1:59517 - "GET /api/experiments HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+INFO:     127.0.0.1:52737 - "GET /api/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52738 - "GET /api/experiments/f353de05-30e2-4be4-af6c-d519ef34cc4c/timeline HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:52455 - "GET /api/experiments/f353de05-30e2-4be4-af6c-d519ef34cc4c/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51739 - "GET /api/experiments/f353de05-30e2-4be4-af6c-d519ef34cc4c/timeline HTTP/1.1" 503 Service Unavailable
+INFO:     127.0.0.1:54809 - "GET /api/experiments HTTP/1.1" 200 OK
+C:\Users\Renicames\Desktop\Okul\Mindex\backend\.venv\Lib\site-packages\jwt\api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 9 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+  decoded = self.decode_complete(
+INFO:     127.0.0.1:54810 - "GET /api/studies/031d081b-8654-4735-b6c5-8bf4049e6135 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54811 - "GET /api/studies/031d081b-8654-4735-b6c5-8bf4049e6135/comparison HTTP/1.1" 200 OK
