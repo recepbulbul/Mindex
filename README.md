@@ -90,9 +90,13 @@ scripts/     Tooling for syncing requirements to GitHub Issues
 
 ## Engineering
 
-- Strict typing (pyright strict) with test coverage ≥ 70%; frontend unit tests plus Playwright end-to-end tests.
+- Strict typing (pyright strict, TypeScript strict) with backend test coverage ≥ 70%; frontend unit tests plus Playwright end-to-end tests.
 - **Contract-first API:** the frontend types are bound at compile time to types generated from the backend's OpenAPI schema (`uv run mindex openapi`). CI fails if they drift.
-- Every change lands through a pull request with green CI on a protected `main`. CI runs Ruff, pyright, pytest, ESLint, typecheck, Vitest, a production build, Trivy and gitleaks.
+- Every change lands through a pull request with green CI on a protected `main`. CI runs Ruff, pyright and pytest (against PostgreSQL + pgvector), oxlint + Prettier, `tsc`, Vitest, a production build, Playwright, Trivy and gitleaks. Third-party Actions are pinned to commit SHAs.
+
+## Project status
+
+Mindex follows a ten-week plan (work packages P1–P10, tracked as [GitHub milestones](https://github.com/recepbulbul/Mindex/milestones)). The arena, all four conditions, live mode and the MCP server are implemented; C0–C3 runs on the validation period are in progress. The sealed test set is opened once, for the final evaluation.
 
 ## Documentation
 
@@ -104,7 +108,13 @@ The design and research documents are written in Turkish. Start at [docs/README.
 - [User guide](docs/kullanim-kilavuzu.md)
 - [Final report (draft)](docs/final-rapor.md)
 
-Issues and pull requests in English are welcome.
+## Contributing
+
+Issues and pull requests in English are welcome. The workflow (branch naming, Conventional Commits, local checks) is in [CONTRIBUTING.md](CONTRIBUTING.md). To add your own agent, implement `BaseAgent` (`backend/src/mindex/agents/base.py`) or connect an external agent through the MCP server (`uv run mindex mcp serve`).
+
+## Security
+
+Mindex never connects to real exchange accounts or trades real money. Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not as a public issue. The same file lists the enforced measures and their known limits.
 
 ## Authors
 

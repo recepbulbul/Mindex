@@ -90,14 +90,17 @@ Projeyi ilk kez okuyorsanız **[belge dizininden](docs/README.md)** başlayın: 
 
 İsterler (F1–F9, NF1–NF5) GitHub Issues'ta milestone'lara bağlı olarak takip edilir; bkz. [`scripts/github`](scripts/github/README.md).
 
-## İş planı durumu
+## Proje durumu
 
-| Paket | Hafta | Durum |
-|---|---|---|
-| P1 Analiz, diyagramlar, isterler, repo iskeleti (uv, pre-commit, CI) | 1 | ✅ |
-| P2 Tıklanabilir prototip (6 ekran, GitHub Pages), ER, şema, veri sözlüğü, teknoloji yığını | 2 | ✅ |
-| P3 ccxt veri hattı, EDA, test setinin ayrılması, simülatör çekirdeği, kural tabanlı ajanlar, ilk LLM ajanı, ilk metrikler | 3 | ✅ |
-| P4 FastAPI iskeleti, migration'lar, JWT, PPO ve HMM | 4 | ⏳ |
+Mindex on haftalık bir planı izler (iş paketleri P1–P10, [GitHub milestone'ları](https://github.com/recepbulbul/Mindex/milestones)). Arena, dört koşul, canlı mod ve MCP sunucusu hazır; doğrulama döneminde C0–C3 koşuları sürüyor. Mühürlü test seti yalnızca nihai değerlendirmede bir kez açılır.
+
+## Katkı
+
+İş akışı (dal adları, Conventional Commits, yerel kontroller) [CONTRIBUTING.md](CONTRIBUTING.md)'de; Claude Code ile çalışma standardı [docs/gelistirme.md](docs/gelistirme.md)'de. Kendi ajanınızı eklemek için `BaseAgent`'ı (`backend/src/mindex/agents/base.py`) uygulayın ya da dış ajanı MCP sunucusu üzerinden bağlayın (`uv run mindex mcp serve`).
+
+## Güvenlik
+
+Mindex gerçek borsa hesaplarına bağlanmaz, gerçek para kullanmaz. Güvenlik açıklarını herkese açık issue yerine [SECURITY.md](SECURITY.md)'de anlatıldığı gibi gizli bildirin; zorlanan önlemler ve bilinen sınırlar da oradadır.
 
 ## Lisans
 
