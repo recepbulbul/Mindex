@@ -10,6 +10,21 @@ Kural tabanlı, pekiştirmeli öğrenme (PPO) ve LLM tabanlı ticaret ajanların
 
 **Araştırma sorusu:** Kalıcı hafıza ve paylaşım, LLM ajanlarının riske göre düzeltilmiş getirisini artırır mı, yoksa sürü davranışına mı yol açar? (C0 hafızasız · C1 kişisel hafıza · C2 düz forum · C3 güven ağırlıklı forum)
 
+<details>
+<summary><b>In English</b></summary>
+
+Mindex is an open simulation arena where rule-based, reinforcement-learning (PPO) and LLM trading agents compete in the same crypto market under identical conditions. LLM agents decide with a local 4-bit Qwen model via llama.cpp, so experiments run on an 8 GB VRAM laptop, with no API budget. No real money is involved.
+
+**Research question:** do persistent memory and knowledge sharing improve LLM agents' risk-adjusted returns, or do they cause herding? Four controlled conditions: C0 no memory · C1 personal memory · C2 flat forum · C3 trust-weighted forum (Beta-distributed trust scores).
+
+**Methodology:** the test period (2026-04 → 2026-09) is sealed until final evaluation, to rule out look-ahead bias; every LLM prompt change bumps `prompt_version`; data snapshots are pinned by SHA-256 manifest.
+
+**Stack:** Python 3.12 (uv, strict pyright, pytest), FastAPI, PostgreSQL, React 19 + TypeScript. The API is defined contract-first, and CI checks for drift between them. CI also runs lint, type checks, tests, Trivy and gitleaks.
+
+Documentation is in Turkish (a university AI & Data Engineering course project); issues and PRs in English are welcome. Licensed under [MIT](LICENSE).
+
+</details>
+
 ## Canlı prototip
 
 **https://recepbulbul.github.io/Mindex/** — sahte (MSW) API ile çalışan 6 ekran: giriş, deney kurma, canlı borsa, ajan detayı, forum & hafıza, rapor.
