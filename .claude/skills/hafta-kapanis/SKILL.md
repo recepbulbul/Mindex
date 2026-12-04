@@ -1,8 +1,7 @@
 ---
 name: hafta-kapanis
-description: Haftalık iş paketi (P1–P10 kilometre taşı) kapanışı için durum raporu taslağı çıkarır; biten ve kayan Issue'lar, bekleyen PR'lar, CI ve Dependabot durumu, riskler ve sonraki paketin hazırlığı.
+description: Haftalık iş paketi (P1–P10 kilometre taşı) kapanışı için durum raporu taslağı çıkarır; biten ve kayan Issue'lar, bekleyen PR'lar, CI ve Dependabot durumu, riskler ve sonraki paketin hazırlığı. Kullanıcı haftanın ya da paketin durumunu sorduğunda veya kilometre taşının bitiş tarihi geldiğinde kullan.
 argument-hint: "[paket no, ör. 6]"
-disable-model-invocation: true
 allowed-tools: Bash(gh issue list *) Bash(gh pr list *) Bash(gh run list *) Bash(git log *)
 ---
 

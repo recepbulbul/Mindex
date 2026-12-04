@@ -1,7 +1,6 @@
 ---
 name: pr
-description: Mevcut daldaki işi PR'a hazırlar ve açar; kontrolleri çalıştırır, gerekirse mindex-guard incelemesi yaptırır, açıklamayı şablona göre yazar, push edip PR açar. Birleştirme yalnızca Recep'in açık onayından sonra.
-disable-model-invocation: true
+description: Mevcut daldaki işi PR'a hazırlar ve açar; kontrolleri çalıştırır, gerekirse mindex-guard incelemesi yaptırır, açıklamayı şablona göre yazar, push edip PR açar. Bir dalda iş bitip commit'lendiğinde, kullanıcı ayrıca istemese de kullan. Birleştirme yalnızca Recep'in açık onayından sonra.
 allowed-tools: Bash(git status *) Bash(git diff *) Bash(git log *) Bash(git fetch *) Bash(git push -u origin *) Bash(gh pr create *) Bash(uv run pytest *) Bash(uv run ruff *) Bash(uv run pyright *) Bash(uv run mindex openapi *) Bash(npm run lint *) Bash(npm run typecheck *) Bash(npm run build *) Bash(npm test *) Bash(python .claude/hooks/test_guard_bash.py *)
 ---
 

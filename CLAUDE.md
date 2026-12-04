@@ -26,6 +26,16 @@ Mindex: kural tabanlı, PPO ve yerel LLM (4-bit Qwen, llama.cpp) ticaret ajanlar
 - Hassas alanlara (bkz. `.claude/rules/guvenlik.md`, `deney-protokolu.md`) dokunan PR'dan önce `mindex-guard` alt ajanı incelemesi.
 - Dil: kod tanımlayıcıları İngilizce; arayüz metinleri, belgeler, commit açıklamaları Türkçe. İstisna: `README.md` İngilizce, Türkçesi `README.tr.md`; biri değişince öteki de güncellenir.
 
+## Süreci Claude yürütür
+
+İş akışının adımlarını kullanıcının hatırlatmasını bekleme; insan yalnızca kararı ve birleştirme onayını verir.
+
+- **Başlarken:** Issue'ya bağlı işte `/gorev`'i kendin çalıştır. Kapsam belirsizse önce netleştir; birden fazla dosyaya dokunan ya da mimariyi etkileyen işte Plan Mode'a geç, planı onaylat, sonra kodla.
+- **Bitirirken:** kontrolleri çalıştır, kanıtı göster, `/code-review` ve gerekiyorsa `mindex-guard` incelemesini yap, sonra `/pr`'ı kendin çalıştır. Sonunda tek satırla birleştirme onayı iste.
+- **Bağlam:** konuyla ilgisiz yeni bir iş gelirse yeni oturum aç ya da öner (masaüstü uygulamada ayrı oturum, CLI'da `/clear` önerisi). İş bitince ya da oturum uzayınca `/clear` veya `/compact <odak>` öner; bu komutları yalnızca kullanıcı yazabilir. Gürültülü aramayı alt ajana ver.
+- **Takvim:** kilometre taşı bitiş tarihinde ya da durum sorulunca `/hafta-kapanis`'ı çalıştır.
+- **Belgeler:** kütüphane ya da Claude Code davranışından emin değilsen resmi belgeye bak (WebFetch), ezberden yazma.
+
 ## Komutlar
 
 `uv` PATH'te yoksa `python -m uv`. Komutlar ilgili klasörden çalışır.

@@ -1,8 +1,7 @@
 ---
 name: gorev
-description: Bir GitHub Issue'ya (ister F1–F9 / NF1–NF5 ya da iş paketi P1–P10) bağlı göreve başlar; Issue'yu okur, hazır olup olmadığını kontrol eder, güncel main'den dal açar ve uygulama planını çıkarır.
+description: Bir GitHub Issue'ya (ister F1–F9 / NF1–NF5 ya da iş paketi P1–P10) bağlı göreve başlar; Issue'yu okur, hazır olup olmadığını kontrol eder, güncel main'den dal açar ve uygulama planını çıkarır. Kullanıcı bir Issue numarası verip işe başlamayı istediğinde ya da yeni bir kod görevine dal açılmadan başlanacağı zaman kullan.
 argument-hint: "[issue no, ör. 57]"
-disable-model-invocation: true
 allowed-tools: Bash(git status *) Bash(git fetch *) Bash(git switch *) Bash(gh issue view *) Bash(gh issue list *)
 ---
 

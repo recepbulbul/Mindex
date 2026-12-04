@@ -15,7 +15,7 @@ Bu belge Mindex'te Claude Code'un nasıl kullanıldığını tanımlar. AVCI pro
 | `.claude/settings.json` | ✓ | İzinler (allow / ask / deny), kancalar, eklentiler | **Evet** |
 | `.claude/hooks/guard_bash.py` | ✓ | Bash koruması (aşağıda) | **Evet**, bilinen biçimler için |
 | `.claude/hooks/format_file.py` | ✓ | Düzenlenen dosyayı ruff / prettier ile biçimlendirir | – |
-| `.claude/skills/{gorev,pr,hafta-kapanis}` | ✓ | Tekrarlanan iş akışları; yalnızca kullanıcı `/ad` yazınca çalışır | Hayır |
+| `.claude/skills/{gorev,pr,hafta-kapanis}` | ✓ | Tekrarlanan iş akışları; Claude yeri gelince kendisi çalıştırır, kullanıcı `/ad` ile de başlatabilir | Hayır |
 | `.claude/agents/mindex-guard.md` | ✓ | Salt okunur (`Read, Grep, Glob`) hassas alan incelemesi | Araç kısıtı |
 | `CLAUDE.local.md`, `.claude/settings.local.json` | ✗ | Kişisel tercih ve izinler | – |
 
@@ -75,7 +75,7 @@ Paylaşılan bu dosyalara yapılan değişiklik diğer kişinin akışını da d
 
 1. **Önce keşif ve plan, sonra kod.** Birden fazla dosyaya dokunan iş planla başlar: değişecek dosyalar, testler, doğrulama komutu.
 2. **Doğrulama sinyali testtir.** "Testler geçti" cümlesi değil, komut ve çıktısı.
-3. **Bağlam hijyeni:** görevler arasında `/clear`; uzun görevde `/compact <odak>`; gürültülü arama alt ajana.
+3. **Bağlam hijyeni:** görevler arasında `/clear`; uzun görevde `/compact <odak>`; gürültülü arama alt ajana. Bu komutları yalnızca kullanıcı yazabilir; Claude doğru anda kendisi önerir (CLAUDE.md "Süreci Claude yürütür").
 4. **Sözleşme önce:** `types.ts` + MSW, OpenAPI, DB şeması ve prompt sürümleri ayrı ve önce PR'lanır.
 5. **Her satır okunur.** Yapay zekânın ürettiği kod okunmadan, çalıştırılmadan ve test edilmeden birleşmez. `/code-review` ve `mindex-guard` yardımcıdır, insan incelemesinin yerini tutmaz.
 6. **Durum bilgisi sohbette değil repoda:** plan ve kapanış notları `docs/planlar/`, iş listesi GitHub Issues ve kilometre taşları, kanıt PR açıklamasında. Ekip bilgisi commit edilen `CLAUDE.md`, `.claude/rules/`, `.claude/skills/` içindedir; Claude'un otomatik belleği makineye özeldir ve ekip bilgisi için kullanılmaz.
@@ -97,6 +97,8 @@ Paylaşılan bu dosyalara yapılan değişiklik diğer kişinin akışını da d
 | PR birleştirme | Kanca serbest bırakır | `ask: gh pr merge`, kanca `--admin`'i engeller | "Yalnızca onaydan sonra" kuralını araç da zorlar |
 | Skill bağlamı | Komutları skill içinde çalıştırır | `` !`git status` `` ile canlı bağlam | Skill açılırken durum otomatik eklenir, bir tur kazanılır |
 | Tarama / Docker kuralları | Var | Yok | Mindex'te anlamsız |
+| İş akışı skill'leri | Yalnızca kullanıcı çağırır | `/gorev`, `/pr`, `/hafta-kapanis` Claude tarafından da çağrılır; açıklamalar ne zaman kullanılacağını söyler | Süreç insanın hatırlatmasına bağlı kalmaz. Birleştirme yine `ask` izni ve açık onayla korunur |
+| context7 eklentisi | — | Kaldırıldı | Kullanıcı başına OAuth ister, yetkisizken çalışmaz; resmi belgeler WebFetch ile okunur |
 
 Stop kancası eklenmez: her duruşta tam kontrol koşmak uzun oturumları yavaşlatır, kaliteyi CI zorlar. "Bitti" demeden kontrol çıktısını göstermek CLAUDE.md kuralıdır; iki kez "kontrol koşmadan bitti" görülürse kancaya taşınır.
 
