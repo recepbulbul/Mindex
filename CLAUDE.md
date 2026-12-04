@@ -6,7 +6,7 @@ Mindex: kural tabanlı, PPO ve yerel LLM (4-bit Qwen, llama.cpp) ticaret ajanlar
 
 ## Değişmezler (asla esnetilmez)
 
-1. **Test seti mühürlüdür.** 2026-04-01 → 2026-09-30 yalnızca nihai değerlendirmede, insan kararıyla açılır (`data/splits.py`, `unseal=True`; CI'da her zaman ret). Geliştirme, ayar, model seçimi ve baseline yalnızca train/validation dönemini görür. Look-ahead'e yol açabilecek her değişiklik PR açıklamasında açıkça yazılır.
+1. **Test seti mühürlüdür.** 2026-04-01 → 2026-09-30 yalnızca nihai değerlendirmede, insan kararıyla açılır (`backend/src/mindex/data/splits.py`, `unseal=True`; CI'da her zaman ret). Geliştirme, ayar, model seçimi ve baseline yalnızca train/validation dönemini görür. Look-ahead'e yol açabilecek her değişiklik PR açıklamasında açıkça yazılır.
 2. **Prompt değişikliği = sürüm artışı.** Karar, post-mortem ya da forum filtresi metni değişirse yeni sürüm sabiti eklenir; eski sürümler bayt bayt korunur.
 3. **API sözleşmesi önce.** Yeni uç nokta önce `frontend/src/api/types.ts` + MSW handler'ında tanımlanır, backend aynı sözleşmeyi uygular. `generated.ts` elle düzenlenmez.
 4. **Gerçek para yok.** Canlı mod yalnızca paper trading; borsaya emir gönderen ya da API anahtarı isteyen kod eklenmez.

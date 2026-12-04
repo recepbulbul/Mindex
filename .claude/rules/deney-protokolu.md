@@ -9,7 +9,7 @@ paths:
 
 # Deney protokolü (look-ahead ve tekrarlanabilirlik)
 
-- **Mühürlü test seti:** `data/splits.py` → `SPLITS[Split.TEST]` (2026-04-01 → 2026-09-30). `ensure_readable(..., unseal=True)` yalnızca nihai değerlendirmede ve insan kararıyla çağrılır; CI'da her zaman reddedilir. Bir testi geçirmek için koruma gevşetilmez, pencereler kaydırılmaz.
+- **Mühürlü test seti:** `backend/src/mindex/data/splits.py` → `SPLITS[Split.TEST]` (2026-04-01 → 2026-09-30). `ensure_readable(..., unseal=True)` yalnızca nihai değerlendirmede ve insan kararıyla çağrılır; CI'da her zaman reddedilir. Bir testi geçirmek için koruma gevşetilmez, pencereler kaydırılmaz.
 - **Model ayarı ve seçimi** yalnızca eğitim (train) ve doğrulama (validation) dönemini görür. HMM yalnızca train'de eğitilir; PPO model seçimi validation skoruyla yapılır.
 - Bir gözlem, karar ya da ders yalnızca **o güne kadar** olan veriyi kullanır. `MarketView` dışında ham fiyat serisine erişen yeni kod, look-ahead riski olarak PR açıklamasında belirtilir ve testle korunur.
 - **Prompt sürümü:** `agents/llm.py` içindeki karar prompt'u, `postmortem/lesson.py` içindeki post-mortem prompt'u ya da `domain/forum.py` içindeki forum filtresi değişirse yeni sürüm sabiti eklenir (`decision-vN`, `postmortem-vN`, `forum-filter-vN`). Eski sürümler bayt bayt korunur; saklanan koşular onlarla tekrar üretilebilmeli.

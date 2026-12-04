@@ -10,7 +10,7 @@ allowed-tools: Bash(gh issue list *) Bash(gh pr list *) Bash(gh run list *) Bash
 
 Paket: **P$ARGUMENTS**. Bu skill yalnızca taslak üretir; kullanıcı onaylamadan dosya yazmaz, commit atmaz, GitHub'da hiçbir şeyi değiştirmez.
 
-1. Kilometre taşının adını bul: `gh api repos/{owner}/{repo}/milestones --jq '.[] | "\(.title) \(.due_on)"'` çıktısında `P$ARGUMENTS - ...`.
+1. Kilometre taşının adını bul: `gh api repos/{owner}/{repo}/milestones --jq '.[] | "\(.title) \(.due_on)"'` çıktısında `P$ARGUMENTS - ...` (`gh api` proje ayarında onay ister; bu tek okuma için onay beklenir).
 2. Topla:
    - `gh issue list --milestone "<ad>" --state all` → biten ve açık kalan Issue'lar,
    - `gh pr list --state open` → bekleyen PR'lar (CI durumu, Dependabot dahil),

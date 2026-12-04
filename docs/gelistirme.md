@@ -27,10 +27,10 @@ Paylaşılan bu dosyalara yapılan değişiklik diğer kişinin akışını da d
 |---|---|
 | PowerShell aracı kapalı: Windows'ta kanca yalnızca Bash'i görür, her komut Git Bash üzerinden geçer | `deny: PowerShell` (araç bağlamdan tamamen çıkar) |
 | `bypassPermissions` kipi kapalı | `permissions.disableBypassPermissionsMode: "disable"` |
-| `main`'e commit ya da push, zorla push, `--no-verify` / `commit -n`, `-c core.hooksPath`, çözülemeyen `git -C` hedefi | `deny` önekleri + `guard_bash.py` |
+| `main` dalında yazan git komutları (`commit`, `merge`, `cherry-pick`, `revert`, `am`); `main`'e push (refspec hedefi `…:main`, `:main` ya da `main` dalındayken yalın `git push`); zorla push (`-f`, `-uf`, `+dal`); `--no-verify` / `commit -n`; `-c core.hooksPath`; çözülemeyen `git -C` hedefi. Aynı komut zincirindeki `cd <yol>` ve `git switch main` izlenir | `deny` önekleri + `guard_bash.py` |
 | `gh pr merge --admin` (dal korumasını atlar) | `guard_bash.py` |
 | PR birleştirme insan onayıyla | `ask: gh pr merge` + CLAUDE.md kuralı |
-| `.env`, `.env.local`, `*.pem`, `*.key` okunamaz (`.env.example` ve commitlenen `frontend/.env.development` serbest) | `deny: Read(...)` + `guard_bash.py` (cat, grep, cp…) |
+| `.env`, `.env.local`, `*.pem`, `*.key` okunamaz, `.env` commitlenemez (`.env.example` ve commitlenen `frontend/.env.development` serbest) | `deny: Read(...)` + `guard_bash.py` (cat, grep, diff, sort, `rtk read`, cp, `git add -f`…) |
 | `gh api`, `git reset --hard`, `git clean`; `settings.json`, kancalar, CI iş akışları, `data/splits.py`, migration'lar, `docker-compose.yml` düzenleme | `ask`: her seferinde onay |
 | Push, PR açma, Issue/etiket | Serbest (onay sorulmaz, bildirilir) |
 
@@ -38,6 +38,7 @@ Paylaşılan bu dosyalara yapılan değişiklik diğer kişinin akışını da d
 
 - **Sandbox değildir.** İzin kuralları ve kanca, Claude Code'un doğrudan araç çağrılarını bilinen biçimleriyle durdurur. Bir Python tek satırlığı dosya okuyabilir; `sh -c '...'`, alias ya da bir betiğin içinden çağrılan git kancanın göremeyeceği biçimdedir. Native Windows'ta Claude Code'un yerleşik sandbox'ı yoktur (belgeler yalnızca macOS, Linux ve WSL2'yi sayar).
 - **Önek eşleşmesi:** `deny` kuralları önek eşleşmesidir ve aynı programın farklı yazımını (`/usr/bin/git`, `git -C . push`) görmez; bu açıkları kanca kapatır ve test vakaları kapsar.
+- **Heredoc gövdeleri komut sayılmaz** (commit mesajındaki `- git push --force` gibi bir madde satırı yanlışlıkla engellenmesin); karşılığında heredoc ile beslenen bir kabuğun (`sh <<EOF`) içindeki komutlar da denetlenmez.
 - **`GIT_CONFIG_*` ortam değişkenleri** ve `git config --global core.hooksPath` gibi kalıcı ayar değişiklikleri kancada denetlenmez.
 - **Fail-open:** kanca girdisi okunamazsa ya da Python 3.10+ bulunamazsa (`run.sh`) uyarı verip geçer. Kesin yasaklar bu yüzden `deny` kurallarında da durur.
 - **Asıl güvence** dal korumasıdır: `main`'e doğrudan push ve force-push kapalı (yöneticiler dahil), zorunlu CI işleri geçmeden ve yorumlar çözülmeden birleşme yok.

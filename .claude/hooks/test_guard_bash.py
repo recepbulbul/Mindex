@@ -70,11 +70,39 @@ CASES: list[tuple[str, bool]] = [
     ("cat frontend/.env.development", False),  # commitlenen Vite varsayılanı, gizli bilgi yok
     ("cp .env.example .env", False),
     ("cp .env backup.txt", True),
+    ("source .env", True),
+    ("cat .env.production", True),
+    ("cat ./.env", True),
+    ("cat .env*", True),
+    ("diff .env .env.example", True),
+    ("sort .env", True),
+    ("rtk read .env", True),
+    ("git add -f .env", True),
+    ("git add .env.example", False),
+    # Hedefi main olan refspec'ler ve birleşik kısa bayraklar.
+    ("git push origin feat/x:main", True),
+    ("git push origin :main", True),
+    ("git push origin +feat/x:main", True),
+    ("git push -uf origin feat/x", True),
+    ("git push -fu origin feat/x", True),
+    ("rtk git push --force origin feat/x", True),
+    ("git push origin feat/x:feat/y", False),
+    # Aynı komutta main'e geçip yazmak.
+    ("git switch main && git commit -m x", True),
+    ("git checkout main; git merge feat/x", True),
+    ("git switch main && git pull", False),
+    # Heredoc ve -m içindeki metin komut sayılmaz (commit mesajında madde satırı).
+    (
+        "git commit -q -F - <<'EOF'\nbaşlık\n\n- git push --force engellenir\n"
+        "- cat .env okunamaz\nEOF",
+        False,
+    ),
+    ('git commit -m "not: git push --force yasak"', False),
 ]
 
 
-def run(command: str) -> int:
-    payload = json.dumps({"tool_input": {"command": command}, "cwd": ROOT})
+def run(command: str, cwd: str = ROOT) -> int:
+    payload = json.dumps({"tool_input": {"command": command}, "cwd": cwd})
     return subprocess.run(
         [sys.executable, GUARD], input=payload, capture_output=True, text=True
     ).returncode
@@ -123,6 +151,35 @@ def test_commit_via_dash_c_checks_target_branch() -> None:
                 assert blocked == (branch == "main"), f"{branch}: {path}"
 
 
+def test_session_cwd_on_main_is_checked() -> None:
+    """Oturumun cwd'si main dalındaki bir checkout iken yazan git komutları reddedilir."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        repos: dict[str, str] = {}
+        for branch in ("main", "feat/x"):
+            repo = os.path.join(tmp, branch.replace("/", "_"))
+            subprocess.run(["git", "init", "-q", "-b", branch, repo], check=True)
+            repos[branch] = repo
+        main, feat = repos["main"], repos["feat/x"]
+        expectations = [
+            ("git commit -m x", main, True),
+            ("git merge feat/x", main, True),
+            ("git cherry-pick abc123", main, True),
+            ("git revert abc123", main, True),
+            ("git push", main, True),
+            ("git push origin HEAD", main, True),
+            ("git push -u origin", main, True),
+            ("git status", main, False),
+            ("git pull", main, False),
+            ("git commit -m x", feat, False),
+            ("git push", feat, False),
+            # cd ile main checkout'una geçip commit (worktree'den ana klasöre).
+            (f'cd "{main}" && git commit -m x', feat, True),
+            (f'cd "{feat}" && git commit -m x', main, False),
+        ]
+        wrong = [(c, w) for c, cwd, w in expectations if (run(c, cwd) == 2) != w]
+        assert not wrong, f"Beklenmeyen sonuç: {wrong}"
+
+
 def test_unreadable_input_fails_open() -> None:
     result = subprocess.run(
         [sys.executable, GUARD], input="not json", capture_output=True, text=True
@@ -133,6 +190,7 @@ def test_unreadable_input_fails_open() -> None:
 EXTRA_TESTS = [
     test_settings_deny_powershell_and_bypass,
     test_commit_via_dash_c_checks_target_branch,
+    test_session_cwd_on_main_is_checked,
     test_unreadable_input_fails_open,
 ]
 

@@ -1,8 +1,13 @@
 """PreToolUse(Bash) koruması: Mindex iş akışı kurallarını Claude Code için zorlar.
 
 permissions.deny basit önekleri yakalar; bu betik bileşik ve gizlenmiş biçimleri
-yakalar: main dalına commit ya da push, zorla push, --no-verify / commit -n,
-git -c core.hooksPath, çözülemeyen git -C hedefi, gh pr merge --admin, .env okuma.
+yakalar: main dalına yazan git komutları (commit, merge, cherry-pick, revert, am),
+main'e push (refspec hedefi ya da main dalındayken yalın push), zorla push,
+--no-verify / commit -n, git -c core.hooksPath, çözülemeyen git -C hedefi,
+gh pr merge --admin, .env okuma ya da commitleme.
+
+Komut parçalara bölünür; parçalar arasında `cd <yol>` ve `git switch/checkout main`
+izlenir. Heredoc gövdeleri (ör. commit mesajı) komut sayılmaz.
 
 Çıkış kodu 2 = engelle (stderr Claude'a gösterilir). Beklenmeyen bir hatada
 fail-open davranır (çıkış 0 + uyarı); kesin yasaklar deny kurallarındadır.
@@ -38,13 +43,20 @@ SECRET_READERS = {
     "more",
     "head",
     "tail",
+    "tac",
     "type",
+    "read",  # rtk read
     "grep",
     "rg",
     "sed",
     "awk",
     "bat",
     "nl",
+    "sort",
+    "uniq",
+    "cut",
+    "diff",
+    "cmp",
     "strings",
     "xxd",
     "od",
@@ -56,14 +68,20 @@ SECRET_READERS = {
     "scp",
     "curl",
 }
+# Ana dalı değiştiren git alt komutları.
+WRITE_SUBCOMMANDS = {"commit", "merge", "cherry-pick", "revert", "am"}
+MAIN_BRANCHES = {"main", "master"}
 # .env, .env.local, .env.production ... engellenir; commitlenen .env.example ve
 # frontend/.env.development (gizli bilgi içermeyen Vite varsayılanı) serbesttir.
-_END = r"(?=$|[\s'\";|&])"
+_END = r"(?=$|[\s'\";|&*])"
 ENV_FILE = re.compile(
     r"(?:^|[\s/'\"=])\.env(?:\.(?!(?:example|development)" + _END + r")[\w.-]+)?" + _END
 )
 SEGMENT_SPLIT = re.compile(r"\|\||&&|[;|&\n]|\$\(|`")
-MAIN_REF = re.compile(r"(head:)?(refs/heads/)?(main|master)")
+MAIN_REF = re.compile(r"(refs/heads/)?(main|master)")
+# <<EOF ... EOF, <<'EOF', <<"EOF", <<-EOF: gövde veridir, komut değildir.
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1[^\n]*\n.*?\n\s*\2[ \t]*(?=\n|$)", re.S)
+FORCE_SHORT = re.compile(r"-[a-zA-Z]*f[a-zA-Z]*")
 
 
 def block(reason: str) -> None:
@@ -128,10 +146,15 @@ def native_path(path: str) -> str:
     return path
 
 
+def resolve(base: str | None, path: str) -> str:
+    return os.path.join(base or os.getcwd(), native_path(path))
+
+
 def current_branch(cwd: str | None) -> str:
+    """Dalın adı; henüz commit'i olmayan dalda da çalışır, ayrık HEAD'de boş döner."""
     try:
         out = subprocess.run(
-            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            ["git", "branch", "--show-current"],
             cwd=cwd or None,
             capture_output=True,
             text=True,
@@ -142,7 +165,34 @@ def current_branch(cwd: str | None) -> str:
         return ""
 
 
-def check_git(args: list[str], cwd: str | None) -> None:
+def push_targets_main(rest: list[str], on_main: bool) -> bool:
+    """push argümanlarında hedefi main olan bir refspec var mı ya da yalın push main'den mi?"""
+    positionals = [a for a in rest[1:] if not a.startswith("-")]
+    refspecs = positionals[1:]  # ilki uzak depo adı
+    if not refspecs:
+        return on_main
+    for spec in refspecs:
+        # "kaynak:hedef" ya da yalnızca "dal" (hedef = kaynak); "+" zorla push öneki.
+        dst = spec.lstrip("+").split(":", 1)[-1].lower()
+        if MAIN_REF.fullmatch(dst) or (dst == "head" and ":" not in spec and on_main):
+            return True
+    return False
+
+
+class State:
+    """Bir komut zinciri boyunca değişen bağlam: çalışma klasörü ve main'e geçiş."""
+
+    def __init__(self, cwd: str | None) -> None:
+        self.cwd = cwd
+        self.switched: bool | None = None  # None: bu komutta dal değişmedi
+
+    def on_main(self, target: str | None) -> bool:
+        if self.switched is not None and target == self.cwd:
+            return self.switched
+        return current_branch(target) in MAIN_BRANCHES
+
+
+def check_git(args: list[str], state: State) -> None:
     c_path, config_values, rest = split_git_args(args)
     lowered = [a.lower() for a in rest]
     sub = lowered[0] if lowered else ""
@@ -153,34 +203,50 @@ def check_git(args: list[str], cwd: str | None) -> None:
         sub == "commit" and any(re.match(r"-(?!-).*n", a) for a in rest[1:])
     ):
         block("--no-verify ile git kancaları atlanamaz")
-    if sub == "push":
-        if any(a in {"--force", "-f"} or (a.startswith("+") and len(a) > 1) for a in rest):
-            block("zorla push (force) yasak; gerekirse --force-with-lease")
-        if any(MAIN_REF.fullmatch(a) for a in lowered[1:]):
-            block("main dalına doğrudan push yasak; dal + PR kullan")
     # "-C $(pwd)" biçiminde komut "$(" yerinden bölünür ve alt komut bu parçada kalmaz.
     # Alt komutu ham metinde aramak gizlemeyle (c''ommit) atlatılır; hepsi reddedilir.
     if c_path is not None and not rest:
         block("git -C ile alt komut ayrıştırılamadı (yolu açıkça yaz)")
-    if sub == "commit":
-        target = os.path.join(cwd or os.getcwd(), native_path(c_path)) if c_path else cwd
-        # Kanca $DEGISKEN ve ~ genişletmez; dizin değilse dal doğrulanamaz.
-        if c_path and not os.path.isdir(target or ""):
-            block("git -C hedefi çözülemedi; dalı doğrulanamayan commit yasak (yolu açıkça yaz)")
-        if current_branch(target) in {"main", "master"}:
-            block("main dalına doğrudan commit yasak; önce 'feat/...', 'fix/...' gibi bir dal aç")
+    target = resolve(state.cwd, c_path) if c_path else state.cwd
+    # Kanca $DEGISKEN ve ~ genişletmez; dizin değilse dal doğrulanamaz.
+    if c_path and sub in WRITE_SUBCOMMANDS | {"push"} and not os.path.isdir(target or ""):
+        block("git -C hedefi çözülemedi; dalı doğrulanamayan yazma yasak (yolu açıkça yaz)")
+
+    if sub in {"switch", "checkout"}:
+        creating = any(a in {"-c", "-b", "-C", "-B", "--create", "--orphan"} for a in rest[1:])
+        names = [a for a in rest[1:] if not a.startswith("-")]
+        if names and not creating and target == state.cwd:
+            state.switched = names[0].lower() in MAIN_BRANCHES
+    elif sub == "push":
+        if any(
+            a in {"--force", "-f"} or FORCE_SHORT.fullmatch(a) or (a.startswith("+") and len(a) > 1)
+            for a in rest[1:]
+        ):
+            block("zorla push (force) yasak; gerekirse --force-with-lease")
+        if push_targets_main(rest, state.on_main(target)):
+            block("main dalına doğrudan push yasak; dal + PR kullan")
+    elif sub in WRITE_SUBCOMMANDS and state.on_main(target):
+        block(f"main dalında 'git {sub}' yasak; önce 'feat/...', 'fix/...' gibi bir dal aç")
+    elif sub == "add" and ENV_FILE.search(" " + " ".join(rest[1:])):
+        block("gizli bilgi dosyası (.env) commitlenemez")
 
 
 def check(command: str, cwd: str | None) -> None:
-    for segment in SEGMENT_SPLIT.split(command):
+    state = State(cwd)
+    for segment in SEGMENT_SPLIT.split(HEREDOC.sub("", command)):
         tokens = tokens_of(segment.strip())
         if not tokens:
             continue
         name, args = head_command(tokens)
         lowered = [a.lower() for a in args]
 
+        if name == "cd":
+            state.cwd = resolve(state.cwd, args[0]) if args else state.cwd
+            state.switched = None
+            continue
+
         if name == "git":
-            check_git(args, cwd)
+            check_git(args, state)
 
         if name == "gh" and lowered[:2] == ["pr", "merge"] and "--admin" in lowered:
             block("gh pr merge --admin dal korumasını atlar")
