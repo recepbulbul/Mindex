@@ -39,6 +39,7 @@ Yalnızca sonuçları merak ediyorsanız **[final raporuna](final-rapor.md)** (t
 | 7 | [Teknoloji yığını](07-tech-stack.md) | Kullanılan kütüphane ve araçlar, seçim gerekçeleri ve hangi iş paketinde devreye girdikleri | Yeni geliştirici, hoca | İP2 |
 | 8 | [Veri hattı, simülatör ve baseline](08-data-pipeline-baseline.md) | Gerçek veriyle çalışan ilk kod, LLM hız ölçümü ve ilk metriklerin hedeflerle karşılaştırılması | Hoca (sonuçlar), geliştirici (komutlar) | İP3 |
 | 9 | [Arayüz tasarım sistemi](09-design-system.md) | Renkler, yazı tipleri, bileşenler ve erişilebilirlik kuralları | Frontend geliştiricisi | İP2–İP3 |
+| — | [Claude Code çalışma standardı](gelistirme.md) | Claude Code ile iş akışı: roller, izinler ve koruma kancası, skill'ler, kota kuralları | Depoda Claude Code ile çalışan herkes | — |
 | — | [Kullanım kılavuzu](kullanim-kilavuzu.md) | Kurulumdan çalışma koşturmaya adım adım komutlar, arayüz sayfaları, MCP, canlı mod, sorun giderme | Sistemi kullanacak ya da sonuçları yeniden üretecek herkes | İP10 |
 | — | [Final raporu (taslak)](final-rapor.md) | Araştırma sorusu, yöntem, doğrulama dönemi bulguları, tekrarlanabilirlik, isterlerin durumu, sınırlılıklar | Hoca ve jüri | İP10 |
 

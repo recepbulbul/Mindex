@@ -48,6 +48,9 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       # `rl` = stable-baselines3 + CPU torch: the PPO tests skip without it, so CI must have it.
       - run: uv sync --locked --group rl
+      # pytest does not collect dot-directories, so the Claude Code guard hook's tests run explicitly.
+      - name: Claude Code guard hook tests
+        run: uv run python ../.claude/hooks/test_guard_bash.py
       - run: uv run ruff format --check .
       - run: uv run ruff check --output-format=github .
       - run: uv run pyright

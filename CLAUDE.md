@@ -1,72 +1,69 @@
 # CLAUDE.md
 
-Claude Code (ve diğer kod ajanları) bu depoda çalışırken bu dosyayı okur. Önce projeye özgü kurallar, ardından genel çalışma ilkeleri gelir.
-Projeye ilk kez bakıyorsanız [README](README.md) ve [docs/README.md](docs/README.md) okuyun; iş akışı [CONTRIBUTING.md](CONTRIBUTING.md)'dedir.
+Mindex: kural tabanlı, PPO ve yerel LLM (4-bit Qwen, llama.cpp) ticaret ajanlarının aynı kripto piyasasında yarıştığı simülasyon arenası. Araştırma sorusu: kalıcı hafıza ve güven ağırlıklı forum (C0–C3) riske göre düzeltilmiş getiriyi artırır mı, sürü davranışına mı yol açar? Ekip: Recep (yönetim, inceleme) ve Meryem (GPU makinesi: model koşuları ve eğitim). Takvim P1–P10 kilometre taşları, isterler F1–F9 / NF1–NF5 GitHub Issues'ta.
 
-## Proje
+Çalışma standardı, roller ve beceri haritası: [docs/gelistirme.md](docs/gelistirme.md). Alan kuralları `.claude/rules/` altında, ilgili dosyaya dokunulunca yüklenir.
 
-Mindex: kural tabanlı, PPO ve LLM (yerel 4-bit Qwen, llama.cpp) ticaret ajanlarının aynı kripto piyasasında yarıştığı simülasyon arenası.
-Araştırma sorusu: kalıcı hafıza ve güven ağırlıklı forum (C0–C3) riske göre düzeltilmiş getiriyi artırır mı, yoksa sürü davranışına mı yol açar?
-İş paketleri P1–P10 öneri formundaki takvimi izler (`Mindex_Oneri_Formu_*.pdf`); isterler F1–F9 / NF1–NF5 GitHub Issues'tadır.
+## Değişmezler (asla esnetilmez)
 
-## Değişmez kurallar
+1. **Test seti mühürlüdür.** 2026-04-01 → 2026-09-30 yalnızca nihai değerlendirmede, insan kararıyla açılır (`data/splits.py`, `unseal=True`; CI'da her zaman ret). Geliştirme, ayar, model seçimi ve baseline yalnızca train/validation dönemini görür. Look-ahead'e yol açabilecek her değişiklik PR açıklamasında açıkça yazılır.
+2. **Prompt değişikliği = sürüm artışı.** Karar, post-mortem ya da forum filtresi metni değişirse yeni sürüm sabiti eklenir; eski sürümler bayt bayt korunur.
+3. **API sözleşmesi önce.** Yeni uç nokta önce `frontend/src/api/types.ts` + MSW handler'ında tanımlanır, backend aynı sözleşmeyi uygular. `generated.ts` elle düzenlenmez.
+4. **Gerçek para yok.** Canlı mod yalnızca paper trading; borsaya emir gönderen ya da API anahtarı isteyen kod eklenmez.
+5. **Gizli bilgi** (`.env`, anahtar, parola, token) okunmaz, loglanmaz, prompt'a ve commit'e girmez. Örnekler `.env.example`'da.
+6. **Bir testi geçirmek için koruma gevşetilmez** (mühür, yetki, hız sınırı, LLM01 testleri, kanca). Kural gerçekten yanlışsa dur ve Recep'e sor.
+7. **Yalnızca ücretsiz araç ve servis.** Ücretli API, kiralık sunucu, `claude-code-action`, `/code-review ultra` yok.
+8. **İnternet kotası sınırlı.** Recep'in makinesinde model, ağır paket (`uv sync --group rl`, torch), Playwright tarayıcısı, Docker imajı ve `mindex fetch-data` indirilmez; `pre-commit install` yapılmaz (gitleaks Go indirir). Bunlar CI'da ya da Meryem'in makinesinde koşar; PR açıklamasına "Meryem çalıştıracak" diye yazılır.
 
-- **Test seti mühürlüdür.** 2026-04 → 2026-09 verisi yalnızca nihai değerlendirmede açılır. Geliştirme, ayar ve baseline yalnızca eğitim/doğrulama dönemini kullanır. Look-ahead'e yol açabilecek her değişikliği açıkça belirtin.
-- **Prompt değişikliği = sürüm artışı.** LLM prompt'u değişirse `prompt_version` artırılır.
-- **API sözleşmesi önce.** Yeni uç nokta önce `frontend/src/api/types.ts` + MSW handler'ında tanımlanır, backend aynı sözleşmeyi uygular.
-- **Dil:** kod tanımlayıcıları İngilizce; arayüz metinleri, belgeler, commit açıklamaları Türkçe.
-- **Gizli anahtar commitlenmez** (`.env.example` kullanın; gitleaks çalışır).
-- Commit'ler Conventional Commits: `feat(backend): ... (#issue)`.
+## İş akışı
+
+- `main`'e doğrudan commit ve push yok; her iş bir dalda: `feat/`, `fix/`, `docs/`, `test/`, `chore/` + kısa ad. Yeni bir göreve `/gorev <issue>` ile başla.
+- Conventional Commits, açıklama Türkçe: `feat(backend): forum güven ağırlığı (#54)`. Co-Authored-By satırı korunur.
+- Kendi dalına push, PR açma, PR yorumu, Issue ve etiket için onay sorma; yapıp bildir (`/pr`). **PR'ı yalnızca Recep'in açık onayından sonra birleştir** (`gh pr merge <no> --squash`; `--admin`, `--auto` yok).
+- Ürünü etkileyen kararlarda (kapsam, mimari, ortak arayüz, güvenlik, koşul tasarımı) önce Recep'e danış.
+- Davranış değiştiren her değişiklikte test; hata düzeltmesinde önce hatayı yakalayan test.
+- "Bitti" demeden kontrolleri çalıştır ve komutu çıktısıyla göster. Kırmızı CI ile "bitti" denmez.
+- Hassas alanlara (bkz. `.claude/rules/guvenlik.md`, `deney-protokolu.md`) dokunan PR'dan önce `mindex-guard` alt ajanı incelemesi.
+- Dil: kod tanımlayıcıları İngilizce; arayüz metinleri, belgeler, commit açıklamaları Türkçe. İstisna: `README.md` İngilizce, Türkçesi `README.tr.md`; biri değişince öteki de güncellenir.
 
 ## Komutlar
 
-`uv` bu makinede PATH'te olmayabilir; `python -m uv` kullanın.
+`uv` PATH'te yoksa `python -m uv`. Komutlar ilgili klasörden çalışır.
 
 | İş | Komut |
 |---|---|
-| Backend test / lint / tip | `cd backend && uv run pytest` · `uv run ruff check . && uv run ruff format --check .` · `uv run pyright` (strict, kapsam ≥ %70) |
-| Frontend test / lint / tip | `cd frontend && npm test` · `npm run lint` · `npm run typecheck` |
-| Veri ve baseline | `uv run mindex fetch-data` · `uv run mindex baseline` · `uv run mindex bench-llm` |
-| Tüm kancalar | `cd backend && uv run pre-commit run --all-files` |
+| Backend tümü | `cd backend && uv run ruff format --check . && uv run ruff check . && uv run pyright && uv run pytest` |
+| Backend tek test | `uv run pytest tests/test_forum.py -k trust --no-cov` |
+| DB testleri | kökte `docker compose up -d db`, sonra `uv run pytest -m db` (DB yoksa atlanır) |
+| Gerçek modelli testler | `uv run pytest -m model` (yalnızca Meryem'in makinesinde) |
+| API sözleşmesi | `uv run mindex openapi` → `frontend/src/api/generated.ts` (CI kaymayı yakalar) |
+| Frontend tümü | `cd frontend && npm run lint && npm run typecheck && npm test && npm run build` |
+| Frontend tek test | `npx vitest run src/api/client.test.ts` |
+| Uçtan uca | `npm run e2e` (Playwright; tarayıcı yerelde yoksa CI'a bırak) |
+| Koruma kancası testi | kökte `python .claude/hooks/test_guard_bash.py` |
+| CLI | `uv run mindex --help` (`study`, `serve`, `mcp serve`, `train-ppo`, `train-hmm`, `bench-llm`) |
 
-Bir değişikliği "bitti" saymadan önce ilgili alanın test, lint ve tip kontrolünü çalıştırın ve sonucu bildirin.
+## Tuzaklar
+
+- **Tek test dosyası kapsam eşiğine takılır:** `--cov-fail-under=70` tüm paketi ölçer; tek dosyada `--no-cov` olmadan çıkış 1 olur.
+- **DB testleri sessizce atlanır;** yerelde "geçti" görünür ama kapsam düşer. CI'da `MINDEX_REQUIRE_DB=1` ile her zaman koşar.
+- **CI ortamında test bölmesi okunamaz** (`CI` değişkeni varken `SealedTestSetError`); yerelde de `unseal=True` gerekir.
+- Frontend lint **oxlint + prettier**'dır, ESLint yok.
+- Zorunlu CI iş adları dal korumasında kayıtlıdır; adlarını değiştirmek birleşmeyi kilitler.
+- Birleşen dallar depoda otomatik silinir; `--delete-branch` gereksiz.
+- Biçimlendirme kancası düzenlenen dosyaya ruff (backend, scripts) ya da prettier (frontend) uygular; diff'te biçim değişikliği görürsen nedeni budur.
 
 ## Proje skill'leri
 
-`.claude/skills/` altında: `stable-baselines3` (PPO), `backtesting-frameworks`, `risk-metrics-calculation`, `llama-cpp`, `outlines`; arayüz için `frontend-design`, `impeccable`, `emil-design-eng`; frontend kod kalitesi için `react-best-practices`, `composition-patterns`, `web-design-guidelines`. Kaynakları [.claude/skills/README.md](.claude/skills/README.md)'de.
-
-`.claude/settings.json`: eklentiler, sık kullanılan zararsız komutlar için izin listesi (`.env` okuma ve force-push yasak) ve düzenlenen dosyayı otomatik biçimlendiren hook (`.claude/hooks/format_file.py`: Python → ruff, frontend → prettier).
-
-`main` korumalıdır: her değişiklik dal + PR ile girer, CI yeşil olmadan birleşmez.
+İş akışı: `/gorev`, `/pr`, `/hafta-kapanis`. Alan: `stable-baselines3`, `backtesting-frameworks`, `risk-metrics-calculation`, `llama-cpp`, `outlines`; arayüz `frontend-design`, `impeccable`, `emil-design-eng`; frontend kalitesi `react-best-practices`, `composition-patterns`, `web-design-guidelines` (kaynaklar [.claude/skills/README.md](.claude/skills/README.md)).
 
 ---
 
 ## Genel çalışma ilkeleri
 
-Kaynak: [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (LLM'lerin sık yaptığı kodlama hatalarını azaltmak için). Önemsiz işlerde sağduyu kullanın.
+Kaynak: [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills). Önemsiz işlerde sağduyu kullanın.
 
-### 1. Kodlamadan önce düşün
-
-- Varsayımları açıkça söyleyin; emin değilseniz sorun.
-- Birden fazla yorum varsa sessizce birini seçmeyin, seçenekleri sunun.
-- Daha basit bir yol varsa söyleyin; gerektiğinde itiraz edin.
-- Bir şey belirsizse durun, neyin belirsiz olduğunu söyleyin.
-
-### 2. Önce sadelik
-
-- İsteneni çözen en az kod. Spekülatif özellik, tek kullanımlık soyutlama, istenmemiş "esneklik" yok.
-- İmkânsız senaryolar için hata yakalama yazmayın.
-- 200 satır 50 satır olabiliyorsa yeniden yazın. "Kıdemli bir mühendis bunu fazla karmaşık bulur mu?"
-
-### 3. Cerrahi değişiklik
-
-- Yalnızca gerekene dokunun; komşu kodu, yorumları, biçimi "iyileştirmeyin".
-- Bozuk olmayanı yeniden düzenlemeyin; mevcut stile uyun.
-- İlgisiz ölü kod görürseniz söyleyin, silmeyin. Sizin değişikliğinizin kullanılmaz bıraktığı import/değişkenleri temizleyin.
-- Değişen her satır doğrudan isteğe bağlanabilmeli.
-
-### 4. Hedefe dayalı yürütme
-
-- İşi doğrulanabilir hedefe çevirin: "doğrulama ekle" → "geçersiz girdiler için test yaz, geçir"; "hatayı düzelt" → "hatayı yeniden üreten test yaz, geçir"; "yeniden düzenle" → "testler önce ve sonra geçsin".
-- Çok adımlı işlerde kısa bir plan yazın: `1. [adım] → doğrula: [kontrol]`.
-- Başarı ölçütü net olana ve doğrulanana kadar döngüde kalın.
+1. **Kodlamadan önce düşün.** Varsayımları açıkça söyleyin. Birden fazla yorum varsa seçenekleri sunun. Daha basit bir yol varsa söyleyin. Belirsizse durun ve neyin belirsiz olduğunu söyleyin.
+2. **Önce sadelik.** İsteneni çözen en az kod; spekülatif özellik, tek kullanımlık soyutlama, imkânsız senaryo için hata yakalama yok.
+3. **Cerrahi değişiklik.** Yalnızca gerekene dokunun; komşu kodu ve biçimi "iyileştirmeyin". İlgisiz ölü kodu söyleyin, silmeyin. Kendi değişikliğinizin boşa çıkardığı import ve değişkenleri temizleyin.
+4. **Hedefe dayalı yürütme.** İşi doğrulanabilir hedefe çevirin ("hatayı düzelt" → "hatayı yeniden üreten test yaz, geçir"). Çok adımlı işlerde kısa plan: `1. [adım] → doğrula: [kontrol]`.

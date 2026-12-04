@@ -44,4 +44,6 @@ models/
 *.zip
 
 # Claude Code kişisel ayarları (paylaşılan ayar .claude/settings.json)
+CLAUDE.local.md
 .claude/settings.local.json
+.claude/worktrees/
