@@ -96,7 +96,7 @@ Mindex on haftalık bir planı izler (iş paketleri P1–P10, [GitHub milestone'
 
 ## Katkı
 
-İş akışı (dal adları, Conventional Commits, yerel kontroller) [CONTRIBUTING.md](CONTRIBUTING.md)'de; Claude Code ile çalışma standardı [docs/gelistirme.md](docs/gelistirme.md)'de. Kendi ajanınızı eklemek için `BaseAgent`'ı (`backend/src/mindex/agents/base.py`) uygulayın ya da dış ajanı MCP sunucusu üzerinden bağlayın (`uv run mindex mcp serve`).
+İş akışı (dal adları, Conventional Commits, yerel kontroller) [CONTRIBUTING.md](CONTRIBUTING.md)'de. Kendi ajanınızı eklemek için `BaseAgent`'ı (`backend/src/mindex/agents/base.py`) uygulayın ya da dış ajanı MCP sunucusu üzerinden bağlayın (`uv run mindex mcp serve`).
 
 ## Güvenlik
 
