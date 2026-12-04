@@ -14,7 +14,7 @@ Araştırma sorusu: kalıcı hafıza ve güven ağırlıklı forum (C0–C3) ris
 - **Test seti mühürlüdür.** 2026-04 → 2026-09 verisi yalnızca nihai değerlendirmede açılır. Geliştirme, ayar ve baseline yalnızca eğitim/doğrulama dönemini kullanır. Look-ahead'e yol açabilecek her değişikliği açıkça belirtin.
 - **Prompt değişikliği = sürüm artışı.** LLM prompt'u değişirse `prompt_version` artırılır.
 - **API sözleşmesi önce.** Yeni uç nokta önce `frontend/src/api/types.ts` + MSW handler'ında tanımlanır, backend aynı sözleşmeyi uygular.
-- **Dil:** kod tanımlayıcıları İngilizce; arayüz metinleri, belgeler, commit açıklamaları Türkçe.
+- **Dil:** kod tanımlayıcıları İngilizce; arayüz metinleri, belgeler, commit açıklamaları Türkçe. İstisna: `README.md` İngilizcedir, Türkçesi `README.tr.md`; biri değişince öteki de güncellenir.
 - **Gizli anahtar commitlenmez** (`.env.example` kullanın; gitleaks çalışır).
 - Commit'ler Conventional Commits: `feat(backend): ... (#issue)`.
 
