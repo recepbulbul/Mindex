@@ -1,117 +1,127 @@
-# Mindex — Birlikte Öğrenen Kripto Ticaret Ajanları
+# Mindex — Crypto Trading Agents That Learn Together
 
 [![CI](https://github.com/recepbulbul/Mindex/actions/workflows/ci.yml/badge.svg)](https://github.com/recepbulbul/Mindex/actions/workflows/ci.yml)
-[![Prototip](https://img.shields.io/badge/prototip-GitHub%20Pages-2ea44f)](https://recepbulbul.github.io/Mindex/)
+[![Demo](https://img.shields.io/badge/demo-GitHub%20Pages-2ea44f)](https://recepbulbul.github.io/Mindex/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Kural tabanlı, pekiştirmeli öğrenme (PPO) ve LLM tabanlı ticaret ajanlarının aynı kripto piyasasında yarıştığı, **kalıcı hafızaya** sahip olduğu ve öğrendiklerini **güven ağırlıklı bir forumda** paylaştığı simülasyon arenası. LLM ajanları 8 GB VRAM'li bir dizüstünde yerel çalışan 4-bit Qwen3.5-9B ile karar verir. Gerçek para kullanılmaz.
+**English** · [Türkçe](README.tr.md)
 
-> Yapay Zeka ve Veri Mühendisliği Tasarımı dersi projesi — Recep Bülbül (230291001), Meryem Arpacı (230291012)
+Mindex is an open simulation arena where rule-based, reinforcement-learning (PPO) and LLM trading agents compete in the same crypto market under identical conditions. Agents keep a **persistent memory** of their own trades and share lessons on a **trust-weighted forum**. LLM agents decide with a local 4-bit Qwen3.5-9B model via llama.cpp, so the experiments run on an 8 GB VRAM laptop with no API budget. No real money is involved.
 
-**Araştırma sorusu:** Kalıcı hafıza ve paylaşım, LLM ajanlarının riske göre düzeltilmiş getirisini artırır mı, yoksa sürü davranışına mı yol açar? (C0 hafızasız · C1 kişisel hafıza · C2 düz forum · C3 güven ağırlıklı forum)
+## Research question
 
-<details>
-<summary><b>In English</b></summary>
+> Do persistent memory and knowledge sharing improve LLM agents' risk-adjusted returns, or do they lead to herding?
 
-Mindex is an open simulation arena where rule-based, reinforcement-learning (PPO) and LLM trading agents compete in the same crypto market under identical conditions. LLM agents decide with a local 4-bit Qwen model via llama.cpp, so experiments run on an 8 GB VRAM laptop, with no API budget. No real money is involved.
+Mindex answers this with four controlled conditions, run over matched seeds:
 
-**Research question:** do persistent memory and knowledge sharing improve LLM agents' risk-adjusted returns, or do they cause herding? Four controlled conditions: C0 no memory · C1 personal memory · C2 flat forum · C3 trust-weighted forum (Beta-distributed trust scores).
+| Condition | Memory | Sharing |
+|---|---|---|
+| **C0** | none | none |
+| **C1** | personal memory | none |
+| **C2** | personal memory | flat forum (every post weighs the same) |
+| **C3** | personal memory | trust-weighted forum (Beta-distributed trust scores) |
 
-**Methodology:** the test period (2026-04 → 2026-09) is sealed until final evaluation, to rule out look-ahead bias; every LLM prompt change bumps `prompt_version`; data snapshots are pinned by SHA-256 manifest.
+Outcomes are measured as risk-adjusted return (Sharpe, Sortino, max drawdown) and as herding (correlation of LLM agents' daily position changes).
 
-**Stack:** Python 3.12 (uv, strict pyright, pytest), FastAPI, PostgreSQL, React 19 + TypeScript. The API is defined contract-first, and CI checks for drift between them. CI also runs lint, type checks, tests, Trivy and gitleaks.
+## Why it is built this way
 
-Documentation is in Turkish (a university AI & Data Engineering course project); issues and PRs in English are welcome. Licensed under [MIT](LICENSE).
+- **No look-ahead.** The test period (2026-04 → 2026-09) is sealed until final evaluation. Development, tuning and baselines only see the training and validation periods. The HMM regime model is trained on the training period only.
+- **Reproducible.** Data snapshots are pinned by a SHA-256 manifest. Every LLM prompt change bumps `prompt_version`. LLM responses are cached persistently, so a resumed run sends the same prompts and gets the same answers.
+- **Runs on consumer hardware.** A 4-bit local model and a single machine are enough. Anyone can rerun the study without a GPU cluster or paid API keys.
+- **Open to outside agents.** An MCP server lets external agents join registered experiments with per-agent tokens and limits.
 
-</details>
+## Features
 
-## Canlı prototip
+- **Agents:** rule-based strategies, a PPO agent (Gymnasium environment, model selection on validation), and an LLM agent with structured decisions.
+- **Learning loop:** counterfactual post-mortems after each trade, lesson consistency checks, and hybrid memory search (pgvector + full-text).
+- **Forum:** C2 flat and C3 trust-weighted sharing; each agent's trust in another is a Beta score built from how often that agent's advice was confirmed or refuted.
+- **Market regimes:** a look-ahead-free HMM regime model with label diagnostics.
+- **Study runner:** `mindex study` creates, queues and compares C0–C3 × seed runs.
+- **Live mode:** paper trading on a Binance price feed, streamed to the browser over WebSocket.
+- **Observability:** OpenTelemetry traces for LLM calls, exportable to Langfuse; failed decision attempts are logged with their cause.
+- **Web app:** React 19 dashboard for setting up experiments, watching the live market, inspecting agents, browsing forum and memory, and reports.
+- **Security:** JWT + Argon2id auth, rate limiting, security headers, and an LLM01 prompt-injection test set.
 
-**https://recepbulbul.github.io/Mindex/** — sahte (MSW) API ile çalışan 6 ekran: giriş, deney kurma, canlı borsa, ajan detayı, forum & hafıza, rapor.
+## Live demo
 
-Demo hesapları giriş ekranında tek tıkla doldurulur (`arastirmaci@mindex.dev` / `izleyici@mindex.dev`).
+**https://recepbulbul.github.io/Mindex/** runs the web app against a mock (MSW) API: sign-in, experiment setup, live market, agent detail, forum & memory, and report. Demo accounts fill in with one click on the sign-in screen.
 
-## Depo yapısı
+## Quick start
 
-```
-backend/     Python 3.12 paketi (uv) — veri hattı, simülatör, ajanlar, metrikler; ileride FastAPI + işçi
-frontend/    React 19 + TypeScript + Vite prototipi (MSW sahte API)
-docs/        Belgeler; başlangıç noktası docs/README.md (okuma sırası + terimler sözlüğü)
-data/        Parquet anlık görüntüleri (gitignore'da) ve commitlenen manifest (SHA-256)
-reports/     `mindex baseline` / `mindex bench-llm` çıktıları
-scripts/     İsterlerin GitHub Issues'a aktarılması
-.github/     CI (lint, tip, test, Trivy, gitleaks), Pages dağıtımı, şablonlar
-```
-
-## Hızlı başlangıç
-
-Gereksinimler: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24.
+Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), Node 24, Docker (for PostgreSQL).
 
 ```bash
 # Backend
 cd backend
 uv sync
 uv run pytest
-uv run mindex fetch-data     # Binance verisi → data/snapshots/
-uv run mindex baseline       # doğrulama döneminde baseline → reports/
+uv run mindex fetch-data     # Binance + Fear & Greed data → data/snapshots/
+uv run mindex baseline       # baseline on the validation period → reports/
 
-# Frontend (sahte API ile)
+# Frontend with the mock API
 cd frontend
 npm ci
-npm run dev        # http://localhost:5173
+npm run dev                  # http://localhost:5173
 
-# Frontend gerçek API ile: frontend/.env.development.local içine VITE_USE_MOCKS=false (bkz. .env.example)
+# Frontend with the real API (set VITE_USE_MOCKS=false in frontend/.env.development.local)
 docker compose up -d db
 cd backend && uv run alembic upgrade head
-uv run mindex create-user --email siz@ornek.dev --role researcher
-uv run mindex serve                # :8000; Vite /api isteklerini buraya yönlendirir
+uv run mindex create-user --email you@example.dev --role researcher
+uv run mindex serve          # :8000; Vite proxies /api here
 cd ../frontend && npm run dev
 
-# Sözleşme: backend OpenAPI → frontend/src/api/generated.ts (CI kaymayı yakalar)
-cd frontend && npm run gen:api
-
-# Git kancaları
-cd backend && uv run pre-commit install
+# Run a C0–C3 study
+cd backend && uv run mindex study --help
 ```
 
-### API sözleşmesi denetimi
+Other commands: `train-ppo`, `train-hmm`, `bench-llm`, `mcp serve`, `openapi`. See `uv run mindex --help`.
 
-`uv run mindex openapi`, backend'in OpenAPI şemasından `frontend/src/api/generated.ts` üretir. `frontend/src/api/contract.ts`, elle yazılan `types.ts`'i derleme zamanında bu tiplere bağlar:
+## Repository layout
 
-- **Şemalar:** yanıtlar UI'ın okuduğu tipe, istekler backend'in kabul ettiği tipe atanabilmeli; enum'lar iki yönde eşit olmalı.
-- **Uçlar:** her uç için JSON başarı yanıtı ve JSON istek gövdesi (`ApiResponses`, `ApiRequestBodies`) denetlenir. PATCH gövdesinin şeması `ExperimentUpdate`'tir.
-- **Hatalar:** tüm 4xx yanıtlar `{detail, fields?}` zarfıdır (`ApiErrorBody`).
-- CI ve `pytest`, `generated.ts` güncel değilse başarısız olur.
+```
+backend/     Python 3.12 package (uv): data pipeline, simulator, agents, memory, forum, API, MCP server
+frontend/    React 19 + TypeScript + Vite web app
+docs/        Design and research documents; start at docs/README.md
+data/        Parquet snapshots (gitignored) and the committed SHA-256 manifest
+reports/     Baseline, benchmark and validation-run outputs
+scripts/     Tooling for syncing requirements to GitHub Issues
+.github/     CI (lint, types, tests, Trivy, gitleaks), Pages deploy, templates
+```
 
-Denetim dışında kalanlar:
+## Engineering
 
-- YAML gövdeleri (`/experiments/import`, `export.yaml`).
-- Gövdesiz `204` (`DELETE`).
-- Sorgu parametreleri (`?regime=&agent=&q=`).
-- Hata mesajlarının metni.
-- PATCH'in birleşik doğrulaması: gövde önce birleştirilir, sonra bütün olarak `ExperimentCreate` kurallarıyla doğrulanır. Bunlar testlerle (`tests/test_experiments.py`, `src/mocks/*.test.ts`) korunur.
+- Strict typing (pyright strict, TypeScript strict) with backend test coverage ≥ 70%; frontend unit tests plus Playwright end-to-end tests.
+- **Contract-first API:** the frontend types are bound at compile time to types generated from the backend's OpenAPI schema (`uv run mindex openapi`). CI fails if they drift.
+- Every change lands through a pull request with green CI on a protected `main`. CI runs Ruff, pyright and pytest (against PostgreSQL + pgvector), oxlint + Prettier, `tsc`, Vitest, a production build, Playwright, Trivy and gitleaks. Third-party Actions are pinned to commit SHAs.
 
-## Dokümantasyon
+## Project status
 
-Projeyi ilk kez okuyorsanız **[belge dizininden](docs/README.md)** başlayın: kısa giriş, önerilen okuma sırası, her belgenin kime yönelik olduğu ve terimler sözlüğü (C0–C3, Sharpe, MDD, sürü korelasyonu, İP1–İP10, F/NF isterleri…) oradadır.
+Mindex follows a ten-week plan (work packages P1–P10, tracked as [GitHub milestones](https://github.com/recepbulbul/Mindex/milestones)). The arena, all four conditions, live mode and the MCP server are implemented; C0–C3 runs on the validation period are in progress. The sealed test set is opened once, for the final evaluation.
 
-| Hafta | Doküman |
-|---|---|
-| 1 | [Use case modeli](docs/01-use-cases.md) · [Sistem mimarisi](docs/02-architecture.md) · [Akış diyagramları](docs/03-flows.md) · [AI pipeline](docs/04-ai-pipeline.md) |
-| 2 | [ER diyagramı](docs/05-er-diagram.md) · [Şema (SQL)](docs/db/schema.sql) · [Veri sözlüğü](docs/06-data-dictionary.md) · [Teknoloji yığını](docs/07-tech-stack.md) |
-| 3 | [Veri hattı, simülatör ve baseline](docs/08-data-pipeline-baseline.md) · [EDA notebook'u](backend/notebooks/01-eda.ipynb) · [Baseline sonuçları](reports/baseline-validation.md) · [Arayüz tasarım sistemi](docs/09-design-system.md) |
+## Documentation
 
-İsterler (F1–F9, NF1–NF5) GitHub Issues'ta milestone'lara bağlı olarak takip edilir; bkz. [`scripts/github`](scripts/github/README.md).
+The design and research documents are written in Turkish. Start at [docs/README.md](docs/README.md), which gives a reading order and a glossary. Key documents:
 
-## İş planı durumu
+- [System architecture](docs/02-architecture.md)
+- [AI pipeline and look-ahead safeguards](docs/04-ai-pipeline.md)
+- [ER diagram](docs/05-er-diagram.md)
+- [User guide](docs/kullanim-kilavuzu.md)
+- [Final report (draft)](docs/final-rapor.md)
 
-| Paket | Hafta | Durum |
-|---|---|---|
-| P1 Analiz, diyagramlar, isterler, repo iskeleti (uv, pre-commit, CI) | 1 | ✅ |
-| P2 Tıklanabilir prototip (6 ekran, GitHub Pages), ER, şema, veri sözlüğü, teknoloji yığını | 2 | ✅ |
-| P3 ccxt veri hattı, EDA, test setinin ayrılması, simülatör çekirdeği, kural tabanlı ajanlar, ilk LLM ajanı, ilk metrikler | 3 | ✅ |
-| P4 FastAPI iskeleti, migration'lar, JWT, PPO ve HMM | 4 | ⏳ |
+## Contributing
 
-## Lisans
+Issues and pull requests in English are welcome. The workflow (branch naming, Conventional Commits, local checks) is in [CONTRIBUTING.md](CONTRIBUTING.md). To add your own agent, implement `BaseAgent` (`backend/src/mindex/agents/base.py`) or connect an external agent through the MCP server (`uv run mindex mcp serve`).
+
+## Security
+
+Mindex never connects to real exchange accounts or trades real money. Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not as a public issue. The same file lists the enforced measures and their known limits.
+
+## Authors
+
+Built by **Recep Bülbül** and **Meryem Arpacı**. Mindex began as our term project for the *AI & Data Engineering Design* course. We develop it in the open as a research platform that others can reuse: plug in your own agent and compare it against PPO and LLM baselines under the same protocol.
+
+Results on the sealed test set will be published here after the final evaluation, including negative results.
+
+## License
 
 [MIT](LICENSE)
