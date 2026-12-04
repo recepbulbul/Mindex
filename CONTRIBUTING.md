@@ -49,12 +49,11 @@ Kapsanan akışlar: giriş/çıkış ve rol denetimi, deney listesi ve canlı bo
 
 ```bash
 claude plugin install superpowers@claude-plugins-official --scope project
-claude plugin install context7@claude-plugins-official --scope project
 claude plugin install pyright-lsp@claude-plugins-official --scope project
 claude plugin install typescript-lsp@claude-plugins-official --scope project
 ```
 
-Ardından bir `claude` oturumunda `/mcp` ile context7'yi yetkilendirin ve yeni oturum açın. Proje skill'leri (`.claude/skills/`) ve CLAUDE.md ek kurulum gerektirmez.
+Ardından yeni bir oturum açın. Proje skill'leri (`.claude/skills/`) ve CLAUDE.md ek kurulum gerektirmez.
 
 ## Kurallar
 

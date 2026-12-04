@@ -3,8 +3,7 @@
   "enabledPlugins": {
     "superpowers@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "context7@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true
   },
   "permissions": {
     "disableBypassPermissionsMode": "disable",
@@ -46,6 +45,8 @@
       "Bash(git clean *)",
       "Edit(./.claude/settings.json)",
       "Edit(./.claude/hooks/**)",
+      "Edit(./.claude/skills/**)",
+      "Edit(./.claude/agents/**)",
       "Edit(./.github/workflows/**)",
       "Edit(./backend/src/mindex/data/splits.py)",
       "Edit(./backend/alembic/versions/**)",
