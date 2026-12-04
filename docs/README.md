@@ -23,7 +23,7 @@ Belgeler birbirinin üzerine kurulur. İlk okumada şu sırayı öneririz:
 
 Sistemi kurup çalıştırmak istiyorsanız tasarım belgelerini beklemeden **[kullanım kılavuzuna](kullanim-kilavuzu.md)** geçin: kurulum, veri, yerel LLM, çalışma koşturma, arayüz sayfaları ve sorun giderme.
 
-Yalnızca sonuçları merak ediyorsanız doğrudan 8. belgenin [sonuçlar bölümüne](08-data-pipeline-baseline.md#sonuclar) gidebilirsiniz.
+Yalnızca sonuçları merak ediyorsanız **[final raporuna](final-rapor.md)** (taslak; C0–C3 doğrulama sonuçları, isterlerin durumu, sınırlılıklar) ya da ilk ölçümler için 8. belgenin [sonuçlar bölümüne](08-data-pipeline-baseline.md#sonuclar) gidebilirsiniz.
 
 ## Belge haritası
 
@@ -40,6 +40,7 @@ Yalnızca sonuçları merak ediyorsanız doğrudan 8. belgenin [sonuçlar bölü
 | 8 | [Veri hattı, simülatör ve baseline](08-data-pipeline-baseline.md) | Gerçek veriyle çalışan ilk kod, LLM hız ölçümü ve ilk metriklerin hedeflerle karşılaştırılması | Hoca (sonuçlar), geliştirici (komutlar) | İP3 |
 | 9 | [Arayüz tasarım sistemi](09-design-system.md) | Renkler, yazı tipleri, bileşenler ve erişilebilirlik kuralları | Frontend geliştiricisi | İP2–İP3 |
 | — | [Kullanım kılavuzu](kullanim-kilavuzu.md) | Kurulumdan çalışma koşturmaya adım adım komutlar, arayüz sayfaları, MCP, canlı mod, sorun giderme | Sistemi kullanacak ya da sonuçları yeniden üretecek herkes | İP10 |
+| — | [Final raporu (taslak)](final-rapor.md) | Araştırma sorusu, yöntem, doğrulama dönemi bulguları, tekrarlanabilirlik, isterlerin durumu, sınırlılıklar | Hoca ve jüri | İP10 |
 
 <a id="isterler"></a>
 
