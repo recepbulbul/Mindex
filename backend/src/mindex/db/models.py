@@ -11,6 +11,8 @@ Differences from the reference DDL, all deliberate:
   keep reading the Parquet snapshots.
 - `guest_orders`: what an MCP guest ordered for a day of a recorded experiment (F9); the
   runner turns it into that day's decision.
+- `llm_responses`: the LLM response cache (F3, NF5), keyed by the SHA-256 of the request
+  body; it belongs to no experiment, so identical requests of different runs share an answer.
 - Constraint names follow `NAMING_CONVENTION`, so later migrations can address them.
 """
 
@@ -323,6 +325,20 @@ class GuestOrder(Base):
     )
     day: Mapped[date] = mapped_column(primary_key=True)
     decision: Mapped[dict[str, Any]]  # a validated `Decision`
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class LlmResponse(Base):
+    """A chat answer the LLM server gave, keyed by its request (`services.llm_cache`): the same
+    request is answered from here instead of being asked again (F3, NF5)."""
+
+    __tablename__ = "llm_responses"
+
+    key: Mapped[str] = mapped_column(Text, primary_key=True)  # SHA-256 hex of the request body
+    model: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)  # the answer's text, as the server sent it
+    prompt_tokens: Mapped[int | None]  # None: the server sent no usage
+    completion_tokens: Mapped[int | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

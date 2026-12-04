@@ -24,6 +24,7 @@ from statistics import fmean, pstdev
 from typing import Any, Protocol, cast
 
 import structlog
+from opentelemetry.util.types import AttributeValue
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from mindex import telemetry
@@ -171,8 +172,12 @@ class LlamaCppClient:
         self.timeout = timeout
         self.seed = seed
 
-    def complete(self, messages: list[dict[str, str]], *, schema: Mapping[str, Any]) -> str:
-        body = {
+    def request_body(
+        self, messages: list[dict[str, str]], *, schema: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        """Everything the server is sent for these messages. The response cache
+        (`mindex.services.llm_cache`) keys on it, so whatever can change the answer belongs here."""
+        return {
             "model": self.model,
             "messages": messages,
             "temperature": 0.0,
@@ -183,6 +188,10 @@ class LlamaCppClient:
             },
             "chat_template_kwargs": {"enable_thinking": False},
         }
+
+    def send(self, body: Mapping[str, Any]) -> tuple[str, dict[str, AttributeValue]]:
+        """POST a `request_body`; the answer's text and its token counts (`telemetry.token_usage`,
+        empty if the server sent none)."""
         telemetry.annotate({telemetry.MODEL: self.model})
         req = urllib.request.Request(  # noqa: S310 (scheme validated in __init__)
             self.url,
@@ -195,8 +204,12 @@ class LlamaCppClient:
                 payload = cast(dict[str, Any], json.loads(resp.read()))
         except (urllib.error.URLError, TimeoutError) as exc:
             raise LLMUnavailableError(str(exc)) from exc
-        telemetry.annotate(telemetry.token_usage(payload.get("usage")))
-        return cast(str, payload["choices"][0]["message"]["content"])
+        usage = telemetry.token_usage(payload.get("usage"))
+        telemetry.annotate(usage)
+        return cast(str, payload["choices"][0]["message"]["content"]), usage
+
+    def complete(self, messages: list[dict[str, str]], *, schema: Mapping[str, Any]) -> str:
+        return self.send(self.request_body(messages, schema=schema))[0]
 
 
 def anonymise(assets: tuple[Asset, ...]) -> dict[Asset, str]:

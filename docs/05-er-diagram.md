@@ -149,6 +149,14 @@ erDiagram
         jsonb decision
         timestamptz created_at
     }
+    llm_responses {
+        text key PK "istek gövdesinin SHA-256 özeti"
+        text model
+        text content
+        int prompt_tokens
+        int completion_tokens
+        timestamptz created_at
+    }
     assets {
         text symbol PK
         text quote
@@ -185,6 +193,7 @@ Aşağıdaki maddelerde geçen terimler: UUID rastgele üretilen 128 bitlik kiml
 - **`prices`** yalnızca canlı modun kapanmış günlük mumlarını tutar (İP7); replay deneyleri tekrarlanabilirlik için sürümlü Parquet anlık görüntülerinden okur.
 - **`portfolio_snapshots`** gün bazlı checkpoint görevi de görür (NF2).
 - **`guest_orders`** MCP misafir ajanının bir karar günü için verdiği emri tutar (F9); koşucu o günü işlerken okur ve `decisions`'a karar olarak yazar. Emir ayrı tabloda durur, çünkü MCP sunucusu ile koşucu ayrı süreçlerdir ve yarıda kalan gün kayıtlı emirle yeniden işlenir.
+- **`llm_responses`** LLM yanıt önbelleğidir (F3, NF5): anahtar, sunucuya gönderilen istek gövdesinin SHA-256 özetidir. Hiçbir tabloya bağlı değildir (diyagramda çizgisi yoktur), çünkü yanıt deneye değil isteğe aittir: aynı isteği gönderen her koşu aynı satırı okur. Satırlar günün işleminden ayrı commit edilir, bu yüzden yarıda kalan günün yanıtları geri alınmaz ([ayrıntı](04-ai-pipeline.md#llm-yanıt-önbelleği-f3-nf5)).
 
 ---
 
