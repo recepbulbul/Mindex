@@ -8,8 +8,10 @@ Kancayı değiştiren her PR bu testi geçirmek zorundadır.
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +19,11 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "guard_bash.py")
 ROOT = os.path.dirname(os.path.dirname(HERE))
+# CASES deponun o anki dalından bağımsız koşsun: main'e push sonrası CI checkout'u
+# main dalındadır ve kanca oradaki her commit'i haklı olarak reddeder.
+FEATURE_REPO = tempfile.mkdtemp(prefix="guard-test-")
+subprocess.run(["git", "init", "-q", "-b", "test/feature", FEATURE_REPO], check=True)
+atexit.register(shutil.rmtree, FEATURE_REPO, ignore_errors=True)
 
 # (komut, engellenmeli_mi)
 CASES: list[tuple[str, bool]] = [
@@ -101,7 +108,7 @@ CASES: list[tuple[str, bool]] = [
 ]
 
 
-def run(command: str, cwd: str = ROOT) -> int:
+def run(command: str, cwd: str = FEATURE_REPO) -> int:
     payload = json.dumps({"tool_input": {"command": command}, "cwd": cwd})
     return subprocess.run(
         [sys.executable, GUARD], input=payload, capture_output=True, text=True
