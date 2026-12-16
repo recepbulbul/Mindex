@@ -25,6 +25,7 @@ from mindex.api.routers.experiments import (
     SEALED,
     config_from_yaml,
     overlaps_test_window,
+    safe_dump_yaml,
 )
 from mindex.config import Settings, get_settings
 from mindex.db.models import Experiment, ExperimentAgent, ExperimentStatus, User, UserRole
@@ -230,7 +231,7 @@ def test_ppo_needs_a_trained_model_on_every_write(
     url = f"/api/experiments/{exp['id']}"
     patched = api.patch(url, json={"agentIds": ["ppo", "ma-cross"]}, headers=researcher)
     assert patched.json()["fields"] == {"agentIds": PPO_UNAVAILABLE}
-    text = yaml.safe_dump({**_yaml_doc(), "agents": ["ppo", "ma-cross"]})
+    text = safe_dump_yaml({**_yaml_doc(), "agents": ["ppo", "ma-cross"]})
     imported = api.post("/api/experiments/import", content=text, headers=researcher)
     assert imported.json()["fields"] == {"agentIds": PPO_UNAVAILABLE}
     with_model = SETTINGS.model_copy(update={"ppo_model_dir": Path("models/seed-1")})
@@ -440,7 +441,7 @@ def test_import_validates_and_seals(api: TestClient, researcher: Headers) -> Non
     # Dates stay text, so they go through the API's own date validation.
     sealed = config_from_yaml(b"period: {start: 2026-04-01, end: 2026-05-01}\n")
     assert sealed["startDate"] == "2026-04-01"
-    text = yaml.safe_dump(
+    text = safe_dump_yaml(
         {
             "name": "Test sızıntısı",
             "mode": "replay",

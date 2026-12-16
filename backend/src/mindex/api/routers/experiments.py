@@ -425,12 +425,22 @@ def experiment_to_yaml(exp: Experiment) -> str:
         },
         "llm": {"model": exp.model_version, "prompt_version": exp.prompt_version},
     }
-    return YAML_HEADER + yaml.safe_dump(
+    return YAML_HEADER + safe_dump_yaml(
         doc,
         allow_unicode=True,
         sort_keys=False,
         width=math.inf,  # never fold long names
     )
+
+
+def safe_dump_yaml(data: object, **options: Any) -> str:
+    """`yaml.safe_dump` with a known return type.
+
+    types-pyyaml types `width` as `_typeshed.FloatInt`, which pyright's bundled
+    typeshed does not know yet, so strict mode sees the function as partially unknown.
+    """
+    dumped = yaml.safe_dump(data, **options)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    return cast(str, dumped)
 
 
 def _section(doc: Mapping[str, Any], key: str, keys: set[str]) -> Mapping[str, Any]:
