@@ -425,11 +425,24 @@ def experiment_to_yaml(exp: Experiment) -> str:
         },
         "llm": {"model": exp.model_version, "prompt_version": exp.prompt_version},
     }
-    return YAML_HEADER + yaml.safe_dump(
+    return YAML_HEADER + safe_dump_yaml(
         doc,
         allow_unicode=True,
         sort_keys=False,
         width=math.inf,  # never fold long names
+    )
+
+
+def safe_dump_yaml(
+    data: object, *, allow_unicode: bool = False, sort_keys: bool = True, width: float = 80
+) -> str:
+    """`yaml.safe_dump` to a string.
+
+    No `stream`/`encoding` on purpose: with them PyYAML returns None or bytes.
+    """
+    # types-pyyaml types `width` as `_typeshed.FloatInt`, unknown to pyright's bundled typeshed.
+    return yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
+        data, allow_unicode=allow_unicode, sort_keys=sort_keys, width=width
     )
 
 
