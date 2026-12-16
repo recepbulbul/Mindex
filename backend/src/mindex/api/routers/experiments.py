@@ -433,14 +433,17 @@ def experiment_to_yaml(exp: Experiment) -> str:
     )
 
 
-def safe_dump_yaml(data: object, **options: Any) -> str:
-    """`yaml.safe_dump` with a known return type.
+def safe_dump_yaml(
+    data: object, *, allow_unicode: bool = False, sort_keys: bool = True, width: float = 80
+) -> str:
+    """`yaml.safe_dump` to a string.
 
-    types-pyyaml types `width` as `_typeshed.FloatInt`, which pyright's bundled
-    typeshed does not know yet, so strict mode sees the function as partially unknown.
+    No `stream`/`encoding` on purpose: with them PyYAML returns None or bytes.
     """
-    dumped = yaml.safe_dump(data, **options)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-    return cast(str, dumped)
+    # types-pyyaml types `width` as `_typeshed.FloatInt`, unknown to pyright's bundled typeshed.
+    return yaml.safe_dump(  # pyright: ignore[reportUnknownMemberType]
+        data, allow_unicode=allow_unicode, sort_keys=sort_keys, width=width
+    )
 
 
 def _section(doc: Mapping[str, Any], key: str, keys: set[str]) -> Mapping[str, Any]:
