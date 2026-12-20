@@ -82,7 +82,7 @@ Paylaşılan bu dosyalara yapılan değişiklik diğer kişinin akışını da d
 
 ## 5. Ortam ve kota
 
-- İkimiz de Windows'ta, Claude Code masaüstü uygulaması ve Git Bash ile çalışıyoruz. GPU, model ve uzun deney koşuları Meryem'in makinesinde.
+- İkimiz de Windows'ta, Claude Code masaüstü uygulaması ve Git Bash ile çalışıyoruz. GPU, model ve uzun deney koşuları Meryem'in makinesinde ya da ücretsiz bulut GPU'sunda: [`notebooks/calisma.ipynb`](../notebooks/calisma.ipynb) (Colab/Kaggle). Bulutta indirmeler bulutun internetinden yapılır; Recep'in kotasından yalnızca sonuçlar gider.
 - Recep'in makinesinde indirilmeyenler: model dosyaları, `uv sync --group rl` (torch), Playwright tarayıcıları, Docker imajları, `mindex fetch-data`. `pre-commit install` yapılmaz (gitleaks kancası Go araç zinciri indirir); gitleaks CI'da koşar. Bunlar gerekiyorsa PR açıklamasına "Meryem çalıştıracak" yazılır.
 - Masaüstü worktree'leri `.claude/worktrees/` altına açılır (gitignore'da). Worktree'ler uv önbelleğini paylaşır; yeni worktree'de ilk `uv run` paketleri önbellekten kurar.
 - Önerilen izin kipi: varsayılan, `acceptEdits` ya da auto. `deny` kuralları ve kanca her kipte geçerlidir; `bypassPermissions` proje ayarıyla kapalıdır.
