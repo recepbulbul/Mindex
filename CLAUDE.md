@@ -52,6 +52,7 @@ Mindex: kural tabanlı, PPO ve yerel LLM (4-bit Qwen, llama.cpp) ticaret ajanlar
 | Frontend tek test | `npx vitest run src/api/client.test.ts` |
 | Uçtan uca | `npm run e2e` (Playwright; tarayıcı yerelde yoksa CI'a bırak) |
 | Koruma kancası testi | kökte `python .claude/hooks/test_guard_bash.py` |
+| Bulutta LLM koşusu | `notebooks/calisma.ipynb` (Colab/Kaggle ücretsiz GPU; hız ölçümü, duman, tam çalışma) |
 | CLI | `uv run mindex --help` (`study`, `serve`, `mcp serve`, `train-ppo`, `train-hmm`, `bench-llm`) |
 
 ## Tuzaklar
