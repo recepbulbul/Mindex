@@ -92,7 +92,9 @@ Projeyi ilk kez okuyorsanız **[belge dizininden](docs/README.md)** başlayın: 
 
 ## Proje durumu
 
-Mindex on haftalık bir planı izler (iş paketleri P1–P10, [GitHub milestone'ları](https://github.com/recepbulbul/Mindex/milestones)). Arena, dört koşul, canlı mod ve MCP sunucusu hazır; doğrulama döneminde C0–C3 koşuları sürüyor. Mühürlü test seti yalnızca nihai değerlendirmede bir kez açılır.
+Mindex on haftalık bir planı izler (iş paketleri P1–P10, [GitHub milestone'ları](https://github.com/recepbulbul/Mindex/milestones)). Arena, dört koşul, canlı mod ve MCP sunucusu hazır; C0–C3 doğrulama döneminde koşuldu (181 gün, tek seed).
+
+**Şimdiki sonuç: null sonuç.** Koşullar arasında bir fark gösterilemedi: bütün Sharpe ve sürü korelasyonu farklarının %95 güven aralığı sıfırı içeriyor (C3 − C0: Sharpe −0,29 [−1,01, +0,41], sürü korelasyonu +0,13 [−0,04, +0,23]; bunun çoğu ilk günkü ortak alımdan gelir). Mühürlü test seti açılmadı. Ayrıntılar ve sınırlılıklar [final raporunda](docs/final-rapor.md).
 
 ## Katkı
 

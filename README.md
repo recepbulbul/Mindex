@@ -96,7 +96,9 @@ scripts/     Tooling for syncing requirements to GitHub Issues
 
 ## Project status
 
-Mindex follows a ten-week plan (work packages P1–P10, tracked as [GitHub milestones](https://github.com/recepbulbul/Mindex/milestones)). The arena, all four conditions, live mode and the MCP server are implemented; C0–C3 runs on the validation period are in progress. The sealed test set is opened once, for the final evaluation.
+Mindex follows a ten-week plan (work packages P1–P10, tracked as [GitHub milestones](https://github.com/recepbulbul/Mindex/milestones)). The arena, all four conditions, live mode and the MCP server are implemented; C0–C3 were run on the validation period (181 days, one seed).
+
+**Result so far: a null result.** No difference between conditions could be shown: the 95% confidence interval of every Sharpe and herding difference includes zero (C3 − C0: Sharpe −0.29 [−1.01, +0.41], herding correlation +0.13 [−0.04, +0.23], most of it from the shared first-day entry). The sealed test set has not been opened. Details and limitations are in the [final report](docs/final-rapor.md) (Turkish).
 
 ## Documentation
 
@@ -106,7 +108,7 @@ The design and research documents are written in Turkish. Start at [docs/README.
 - [AI pipeline and look-ahead safeguards](docs/04-ai-pipeline.md)
 - [ER diagram](docs/05-er-diagram.md)
 - [User guide](docs/kullanim-kilavuzu.md)
-- [Final report (draft)](docs/final-rapor.md)
+- [Final report](docs/final-rapor.md)
 
 ## Contributing
 

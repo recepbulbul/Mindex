@@ -23,7 +23,7 @@ Belgeler birbirinin üzerine kurulur. İlk okumada şu sırayı öneririz:
 
 Sistemi kurup çalıştırmak istiyorsanız tasarım belgelerini beklemeden **[kullanım kılavuzuna](kullanim-kilavuzu.md)** geçin: kurulum, veri, yerel LLM, çalışma koşturma, arayüz sayfaları ve sorun giderme.
 
-Yalnızca sonuçları merak ediyorsanız **[final raporuna](final-rapor.md)** (taslak; C0–C3 doğrulama sonuçları, isterlerin durumu, sınırlılıklar) ya da ilk ölçümler için 8. belgenin [sonuçlar bölümüne](08-data-pipeline-baseline.md#sonuclar) gidebilirsiniz.
+Yalnızca sonuçları merak ediyorsanız **[final raporuna](final-rapor.md)** (C0–C3 doğrulama sonuçları, isterlerin durumu, sınırlılıklar) ya da ilk ölçümler için 8. belgenin [sonuçlar bölümüne](08-data-pipeline-baseline.md#sonuclar) gidebilirsiniz.
 
 ## Belge haritası
 
@@ -41,7 +41,7 @@ Yalnızca sonuçları merak ediyorsanız **[final raporuna](final-rapor.md)** (t
 | 9 | [Arayüz tasarım sistemi](09-design-system.md) | Renkler, yazı tipleri, bileşenler ve erişilebilirlik kuralları | Frontend geliştiricisi | İP2–İP3 |
 | — | [Claude Code çalışma standardı](gelistirme.md) | Claude Code ile iş akışı: roller, izinler ve koruma kancası, skill'ler, kota kuralları | Depoda Claude Code ile çalışan herkes | — |
 | — | [Kullanım kılavuzu](kullanim-kilavuzu.md) | Kurulumdan çalışma koşturmaya adım adım komutlar, arayüz sayfaları, MCP, canlı mod, sorun giderme | Sistemi kullanacak ya da sonuçları yeniden üretecek herkes | İP10 |
-| — | [Final raporu (taslak)](final-rapor.md) | Araştırma sorusu, yöntem, doğrulama dönemi bulguları, tekrarlanabilirlik, isterlerin durumu, sınırlılıklar | Hoca ve jüri | İP10 |
+| — | [Final raporu](final-rapor.md) | Araştırma sorusu, yöntem, doğrulama dönemi bulguları, tekrarlanabilirlik, isterlerin durumu, sınırlılıklar | Hoca ve jüri | İP10 |
 
 <a id="isterler"></a>
 
